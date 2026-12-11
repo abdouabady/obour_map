@@ -1,6 +1,6 @@
 {
   "appId": "com.abdoebadi.atlas",
-  "appName": "الأطلس",
+  "appName": "بوصلة",
   "webDir": "www",
   "server": {
     "url": "__URL__",

@@ -47,10 +47,9 @@ const mS=sheet('mMore','المزيد');
 function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;const nc=typeof cmpSet!=='undefined'?cmpSet.size:0;
  const v=window.DATA_VERSION||'';const vt=v.replace(/^(\d{4})-(\d\d)-(\d\d)_?(\d\d)?(\d\d)?.*/,(m,y,mo,d,h,mi)=>`${d}/${mo}/${y}`+(h?` – ${h}:${mi}`:''));
  mS.querySelector('.body').innerHTML=`
- ${typeof bestOpenTab==='function'?'<button type="button" class="mrow" data-m="best"><span class="ic">🏆</span><span>الأحسن في كل منطقة<small>أقل قسط وأقل مقدم وأقل سعر متر</small></span></button>':''}
+ <button type="button" class="mrow" data-m="quote"><span class="ic">💰</span><span>عرض سعر<small>حاسبة المقدم والأقساط ورسالة الواتساب</small></span></button>
  <button type="button" class="mrow" data-m="fav"><span class="ic">⭐</span><span>المفضلة<small>${nf?nf+' وحدة محفوظة':'دوس ☆ جنب أي شقة علشان تحفظها'}</small></span></button>
  <button type="button" class="mrow" data-m="cmp"><span class="ic">⚖️</span><span>المقارنة<small>${nc>=2?'اعرض مقارنة '+nc+' مشاريع':nc?'مشروع واحد في المقارنة – ضيف كمان واحد':'دوس «+ أضف للمقارنة» في صفحة أي مشروع'}</small></span></button>
- <button type="button" class="mrow" data-m="quote"><span class="ic">💰</span><span>عرض سعر جديد<small>حاسبة المقدم والأقساط ورسالة الواتساب</small></span></button>
  <button type="button" class="mrow" data-m="dev"><span class="ic">🏢</span><span>المطورين<small>كل المطورين ومشاريعهم</small></span></button>
  <button type="button" class="mrow" data-m="vis"><span class="ic">👁</span><span>المشاريع على الخريطة<small>اختار اللي يظهر على الخريطة</small></span></button>
  <button type="button" class="mrow${(typeof present!=='undefined'&&!present)?' on':''}" data-m="int"><span class="ic">🔒</span><span>البيانات الداخلية<small>العمولات والملاحظات – اقفلها قدام العميل</small></span><span class="sw"></span></button>
@@ -81,7 +80,8 @@ function openTheme(){const p=document.getElementById('thPop');if(!p)return;p.cla
 thS.addEventListener('click',e=>e.stopPropagation());
 
 // ---------- 4) الشريط اللي تحت ----------
-const TABS=[['home','🏠','الرئيسية'],['list','🏘','المشاريع'],['map','🗺','الخريطة'],['fav','⭐','المفضلة'],['quote','💰','عرض سعر'],['more','☰','المزيد']];
+const TABS=[['home','🏠','الرئيسية'],['list','🏘','المشاريع'],['map','🗺','الخريطة'],['fav','⭐','المفضلة'],['best','🏆','الأحسن'],['more','☰','المزيد']];
+let bestMode=false;
 const favT=()=>document.getElementById('favTab');
 const nav=H('nav',{id:'mNav'},TABS.map(([k,ic,t])=>`<button type="button" data-tab="${k}"><span class="ic">${ic}</span>${t}${k==='more'?'<i id="mMoreN"></i>':k==='fav'?'<i id="mFavN"></i>':''}</button>`).join(''));
 document.body.appendChild(nav);
@@ -93,14 +93,16 @@ function closeAll(keepLanding){openSheets().forEach(closeSheet);
  return true}
 function goList(){if(!closeAll())return;}
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;vib();const k=b.dataset.tab,cur=activeTab();
- if(k==='home'){if(!closeAll(true))return;if(typeof landingOpen==='function')landingOpen();const L=document.getElementById('landing');if(L)L.scrollTo({top:0,behavior:'smooth'})}
+ if(k!=='more')bestMode=false;
+ if(k==='best'){if(!closeAll(true))return;bestMode=true;if(typeof bestOpenTab==='function')bestOpenTab();else if(typeof landingOpen==='function')landingOpen()}
+ else if(k==='home'){if(!closeAll(true))return;if(typeof landingOpen==='function')landingOpen();const L=document.getElementById('landing');if(L)L.scrollTo({top:0,behavior:'smooth'})}
  else if(k==='list'){if(!closeAll())return;if(cur==='list'&&vis('detail')){$('#detail').style.display='none';sel=null;try{selDev=null}catch(e2){}refresh()}else if(cur==='list'){const l=$('#list');l.scrollTo({top:0,behavior:'smooth'})}}
  else if(k==='map'){if(cur==='map'){setMap(false);navSync();return}if(!closeAll())return;setMap(true)}
  else if(k==='fav'){if(cur==='fav')return;if(!closeAll())return;if(typeof favTabOpen==='function')favTabOpen();else if(typeof favOpen==='function')favOpen()}
  else if(k==='quote'){if(cur==='quote')return;if(!closeAll())return;openQuote(sel||undefined)}
  else if(k==='more'){if(mS.classList.contains('open')){closeSheet(mS);return}moreDraw();openSheet(mS)}
  setTimeout(navSync,60)});
-function activeTab(){if(mS.classList.contains('open'))return 'more';if(vis('qModal'))return 'quote';if(vis('favTab'))return 'fav';if(B.classList.contains('mapOpen'))return 'map';if(vis('landing'))return 'home';return 'list'}
+function activeTab(){if(mS.classList.contains('open'))return 'more';if(vis('qModal'))return 'quote';if(vis('favTab'))return 'fav';if(vis('landing')&&bestMode)return 'best';if(B.classList.contains('mapOpen'))return 'map';if(vis('landing'))return 'home';return 'list'}
 function navSync(){const t=activeTab();nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
  const fn=document.getElementById('mFavN');if(fn&&typeof favAll==='function'){const c=favAll().length;fn.textContent=c?String(c):''}
  const n=document.getElementById('mMoreN');if(n){const c=typeof cmpSet!=='undefined'?cmpSet.size:0;n.textContent=c?String(c):''}
