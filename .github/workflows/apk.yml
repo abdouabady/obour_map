@@ -1,0 +1,56 @@
+# بيعمل ملف APK للأندرويد (أبلكيشن بيفتح الأطلس من اللينك)، وبيحطه في Releases
+# بيشتغل لوحده لما فولدر app-android يتغير، أو يدوي من تاب Actions ← APK ← Run workflow
+name: APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app-android/**', '.github/workflows/apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: android-actions/setup-android@v3
+      - name: تجهيز مشروع الأندرويد
+        working-directory: app-android
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')
+          REPO="${{ github.event.repository.name }}"
+          if [ "$REPO" = "$OWNER.github.io" ]; then URL="https://$OWNER.github.io/"; else URL="https://$OWNER.github.io/$REPO/"; fi
+          echo "الأبلكيشن هيفتح: $URL"
+          sed -e "s#__URL__#$URL#g" -e "s#__HOST__#$OWNER.github.io#g" capacitor.config.template.json > capacitor.config.json
+          sed -i "s#__URL__#$URL#g" www/index.html
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#0f2a4a' --iconBackgroundColorDark '#0f2a4a' --splashBackgroundColor '#0f2a4a' --splashBackgroundColorDark '#0f2a4a'
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <application#' $M
+          sed -i 's#android:name=".MainActivity"#android:name=".MainActivity"\n            android:screenOrientation="portrait"#' $M
+          npx cap sync android
+      - name: Build APK
+        working-directory: app-android/android
+        run: |
+          mkdir -p ~/.android
+          if [ -n "${{ secrets.DEBUG_KEYSTORE_B64 }}" ]; then echo "${{ secrets.DEBUG_KEYSTORE_B64 }}" | base64 -d > ~/.android/debug.keystore; fi
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/atlas.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: أبلكيشن الأطلس – أندرويد
+          body: |
+            نزّل atlas.apk على الموبايل وسطّبه (هيطلب «السماح بالتثبيت من المصادر دي» أول مرة).
+            الأبلكيشن بيفتح الأطلس من اللينك، فالأسعار والمشاريع بتتحدث لوحدها من غير ما تسطّب APK جديد.
+          files: atlas.apk
+          make_latest: true

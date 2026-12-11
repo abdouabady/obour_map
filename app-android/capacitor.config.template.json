@@ -1,0 +1,14 @@
+{
+  "appId": "com.abdoebadi.atlas",
+  "appName": "الأطلس",
+  "webDir": "www",
+  "server": {
+    "url": "__URL__",
+    "cleartext": false,
+    "allowNavigation": ["__HOST__"]
+  },
+  "android": {
+    "backgroundColor": "#0f2a4a",
+    "allowMixedContent": false
+  }
+}

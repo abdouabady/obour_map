@@ -1,0 +1,4 @@
+.atlas-build.json
+*.tmp
+Thumbs.db
+desktop.ini
