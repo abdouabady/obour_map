@@ -54,8 +54,11 @@ const delK=async()=>{const db=await idb();return new Promise(res=>{const t=db.tr
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function swReady(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
  if(navigator.serviceWorker.controller)return;await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,6000)})}
+if(/[?&]lock=1/.test(location.search))await delK().catch(()=>{});
+const have0=await getK().catch(()=>null);
+if(have0){if(navigator.serviceWorker.controller){go();return}$('#msg').textContent='بيفتح…';await swReady().catch(()=>{});go();return}
 let C=null;
-try{C=await (await fetch('crypt.json',{cache:'no-store'})).json()}catch(e){try{const c=await caches.match('crypt.json');if(c)C=await c.json()}catch(e2){}}
+try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);C=await (await fetch('crypt.json',{cache:'no-store',signal:ac.signal})).json()}catch(e){try{const c=await caches.match('crypt.json');if(c)C=await c.json()}catch(e2){}}
 if(/[?&]lock=1/.test(location.search))await delK();
 if(!C){ // نسخة من غير تشفير
  await swReady().catch(()=>{});go();return}

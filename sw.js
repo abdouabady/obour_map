@@ -1,5 +1,5 @@
 // ===== أطلس المشاريع – Service Worker (اتعمل أوتوماتيك من build-pwa.py – متعدلش هنا) =====
-const VERSION='20261211-2232-06c350a3';
+const VERSION='20261211-2244-11520829';
 const ENC=true;               // البيانات والصور متشفرة على السيرفر، وبتتفك هنا على الموبايل بس
 const CORE='atlas-core-'+VERSION, DATA='atlas-data', IMG='atlas-img-v1', TILE='atlas-tiles-v1', FONT='atlas-font-v1';
 const PRECACHE=["index.html", "app.html", "manifest.webmanifest", "css/01-base.css", "css/02-theme.css", "css/03-landing.css", "css/04-units.css", "css/05-quote.css", "css/06-polish.css", "css/07-mobile-app.css", "js/01-core.js", "js/02-map.js", "js/03-list.js", "js/04-project.js", "js/05-quote.js", "js/06-edit.js", "js/07-backup.js", "js/08-visibility.js", "js/09-quote-ref.js", "js/10-navigation.js", "js/11-developer.js", "js/12-edits-save.js", "js/13-type-editor.js", "js/14-theme-landing.js", "js/15-units.js", "js/16-layout-whatsapp.js", "js/17-resizer.js", "js/18-budget.js", "js/19-script.js", "js/20-gsearch.js", "js/21-compare.js", "js/22-price-editor.js", "js/23-views.js", "js/24-plan-unit.js", "js/25-legal.js", "js/26-favorites.js", "js/27-apartments.js", "js/28-masterplan-study.js", "js/29-fav-best.js", "js/30-mobile-app.js", "js/99-boot.js", "lib/leaflet/images/layers-2x.png", "lib/leaflet/images/layers.png", "lib/leaflet/images/marker-icon-2x.png", "lib/leaflet/images/marker-icon.png", "lib/leaflet/images/marker-shadow.png", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js", "data/favorites.js", "data/map-layers.js", "data/projects.js", "icons/apple-touch-180.png", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
@@ -27,12 +27,18 @@ async function dec(resp,url){if(!ENC||!resp||!resp.ok)return resp;const ext=(url
 async function networkFirst(req,cacheName,timeoutMs){const c=await caches.open(cacheName);const key=req.url.split('?')[0];
  try{const r=await Promise.race([fetch(req,{cache:'no-store'}),new Promise((_,rej)=>setTimeout(()=>rej('t'),timeoutMs))]);if(r&&r.ok){c.put(key,r.clone());return r}throw 0}
  catch(e){const m=await c.match(key)||await caches.match(key,{ignoreSearch:true});if(m)return m;return fetch(req)}}
+// يفتح فورًا من المحفوظ، ويحدّث في الخلفية
+async function swr(req,cacheName,ev){const c=await caches.open(cacheName);const key=req.url.split('?')[0];
+ const m=await c.match(key)||await caches.match(key,{ignoreSearch:true});
+ const net=fetch(req,{cache:'no-store'}).then(r=>{if(r&&r.ok)c.put(key,r.clone());return r}).catch(()=>null);
+ if(m){ev.waitUntil(net);return m}
+ const r=await net;return r||new Response('',{status:504})}
 async function cacheFirst(req,cacheName,max){const c=await caches.open(cacheName);const m=await c.match(req,{ignoreSearch:cacheName===IMG});if(m)return m;
  const r=await fetch(req);if(r&&(r.ok||r.type==='opaque')){c.put(req,r.clone());if(max)trim(cacheName,max)}return r}
 self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
  if(u.origin===location.origin){
-  if(req.mode==='navigate'){e.respondWith(networkFirst(req,CORE,3500).catch(()=>caches.match(u.pathname.endsWith('app.html')?'app.html':'index.html')));return}
-  if(u.pathname.includes('/data/')){e.respondWith(networkFirst(req,DATA,4000).then(r=>dec(r,u.pathname)));return}
+  if(req.mode==='navigate'){const pg=u.pathname.endsWith('app.html')?'app.html':'index.html';e.respondWith(swr(new Request(pg),CORE,e));return}
+  if(u.pathname.includes('/data/')){e.respondWith((u.search?networkFirst(req,DATA,8000):swr(req,DATA,e)).then(r=>dec(r,u.pathname)));return}
   if(u.pathname.includes('/assets/')){e.respondWith(cacheFirst(req,IMG,0).then(r=>dec(r,u.pathname)));return}
   if(/asset-list\.json$|sw\.js$|crypt\.json$/.test(u.pathname))return;
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(m=>m||fetch(req)));return}
