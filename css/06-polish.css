@@ -1,0 +1,286 @@
+/* ===== 06-polish.css – تظبيطات التصميم النهائية (بيتحمل آخر حاجة فيغطي على اللي قبله) =====
+   - الكروت في القايمة: الاسم والمطور والتفاصيل واخدين العرض كله، والأزرار في سطر تحت
+   - الزراير: الكلام جوه الزرار في سطر واحد ومايطلعش بره
+   - الموبايل: الصفحة كلها ليها، من غير مساحة فاضية فوق
+   - جداول عرض السعر الجاهزة: بتتحرك بالعرض بدل ما تطلع بره الشاشة */
+
+/* --- buttons & chips: text stays inside --- */
+button,.chip,.exsort span,.cmpsec span,.upchips span,.msmode span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.dhead button,.cbtn button,.cmpact button,.scrbtns button,.qbtns button,.tools button,header button{flex-shrink:0}
+.tools,.dhead,.cmpact,.scrbtns,.qbtns,.cbtn,.sbtn{flex-wrap:wrap}
+
+/* --- list cards: grid so the text gets the full width --- */
+#list .card{display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"n b b b" "n x e c";column-gap:10px;row-gap:6px;align-items:start}
+#list .card>.num{grid-area:n}
+#list .card>div:nth-child(2){grid-area:b;min-width:0}
+#list .card>.eye{grid-area:e}
+#list .card>.cmp{grid-area:c}
+#list .card>.eye,#list .card>.cmp{align-self:end;padding:3px 10px;font-size:12.5px;margin:0}
+#list .card b{line-height:1.35}
+#list .card .dev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .card .meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+#list .card .tag{margin-inline-start:6px;vertical-align:middle}
+#list .card .pline{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#list .card .pline span{white-space:nowrap}
+
+/* --- project page --- */
+.ofold{margin:2px 0 10px;font-size:12.5px;color:#64748b}
+.ofold summary{cursor:pointer;width:max-content}
+.sumbar span{flex:1 1 130px;max-width:320px}
+.sumbar span b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secbar2 .bc{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.exc b{display:block;line-height:1.4}
+.exk span:nth-child(even){overflow-wrap:anywhere}
+.scrsec>summary{align-items:center}
+.scrsec>summary small{flex:1 1 auto;min-width:0}
+.pickc h3{line-height:1.3}
+
+/* --- quote --- */
+#qSheet th{min-width:110px;vertical-align:top}
+#qRef{overflow-x:auto}
+#qRef table{min-width:520px}
+
+/* --- compare --- */
+.cmph b{line-height:1.35}
+table.cmpt td{overflow-wrap:anywhere}
+
+/* --- mobile: page mode uses the whole screen --- */
+@media(max-width:800px){
+ body.pageMode #app{flex-direction:column}
+ body.pageMode #side{height:100vh!important;height:100dvh!important;width:100%!important}
+ .sumbar span{flex:1 1 45%;min-width:0}
+ .dhead h2{font-size:22px!important}
+ table.cmpt tr>th:first-child{width:120px}
+ .cmph{min-width:150px}
+}
+
+/* --- header never gets squeezed (its buttons were cut off on small screens) --- */
+#side header{flex-shrink:0}
+/* in page mode the header stays pinned on top while the list scrolls (the project page sits right under it) */
+body.pageMode #side header{position:sticky;top:0;z-index:30}
+/* compare tray at the bottom: buttons keep their size, the names shrink with … */
+#tray{gap:8px}
+#tray button{flex-shrink:0}
+#trayTxt{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* window headers (edits, compare, quote…): close button never squeezed by a long title */
+[id$="Modal"] .box>div:first-child{gap:8px}
+[id$="Modal"] .box>div:first-child>button{flex-shrink:0}
+[id$="Modal"] .box h2{min-width:0;font-size:clamp(17px,4.6vw,24px)}
+
+/* ===== تعديل الأسعار وسعر المتر (22-price-editor.js) ===== */
+.pe .pebulk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+.pe .pebulk input{width:90px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.pe .petw{overflow-x:auto;max-width:100%}
+.pe .petab{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.pe .petab th{text-align:right;font-weight:600;color:#64748b;padding:6px 4px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.pe .petab td{padding:5px 4px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.pe .petab td:first-child b{display:block;font-weight:600;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe .petab td:first-child small{display:block;font-size:11px}
+.pe .petab td:nth-child(2){white-space:nowrap}
+.pe .petab input{width:112px;padding:5px 7px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;direction:ltr;text-align:left}
+.pe .petab tr.ch{background:rgba(234,179,8,.10)}
+.pe .peD{font-weight:700;white-space:nowrap;font-size:12px}
+.pe .peD.up{color:#b91c1c}.pe .peD.dn{color:#15803d}
+.pe .pebar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pe .pebar button[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ===== طرق العرض + شريط القايمة (23-views.js) ===== */
+#vbar{display:flex;align-items:center;gap:8px;padding:6px 12px;flex-shrink:0;border-bottom:1px solid rgba(148,163,184,.25);flex-wrap:wrap}
+#vbar .vcount{font-size:13px;font-weight:700;margin-inline-end:auto;white-space:nowrap}
+#vbar #vFilt{display:none;font-size:13px;padding:5px 12px;white-space:nowrap}
+body.fcomp #vbar #vFilt{display:inline-flex;align-items:center;gap:5px}
+#vbar #vFn{font-style:normal;background:var(--acc,#d4a017);color:#111;border-radius:999px;min-width:18px;padding:0 5px;font-size:11px;line-height:18px;text-align:center}
+#vbar .vseg{display:inline-flex;border:1px solid rgba(148,163,184,.45);border-radius:10px;overflow:hidden}
+#vbar .vseg button{border:0;border-radius:0;background:transparent;color:inherit;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:none}
+#vbar .vseg button+button{border-inline-start:1px solid rgba(148,163,184,.45)}
+#vbar .vseg button.on{background:var(--acc,#d4a017);color:#111;font-weight:700}
+@media(max-width:600px){#vbar .vseg button span{display:none}#vbar .vseg button{padding:6px 12px;font-size:15px}}
+
+/* الفلاتر بتستخبى مع الاسكرول */
+#side .filters{transition:opacity .15s}
+body.fcomp #side .filters,body.fcomp #bkBanner{display:none!important}
+@media(max-width:800px){body.fcomp #side header .tools,body.fcomp #side header .sub{display:none!important}}
+
+/* ☰ قايمة مختصرة: صف واحد لكل مشروع */
+#list.v-list{display:block!important}
+#list.v-list .card{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:0 0 6px!important;min-height:0}
+#list.v-list .card>div:nth-child(2){flex:1;min-width:0;display:grid;grid-template-columns:minmax(150px,1.3fr) minmax(110px,1fr) 2fr;align-items:center;column-gap:12px}
+#list.v-list .card>div:nth-child(2)>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list.v-list .card .dev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+#list.v-list .card .meta{display:none}
+#list.v-list .card .pline{margin:0;justify-content:flex-start}
+#list.v-list .card .uhit,#list.v-list .card .bline,#list.v-list .card .bud{grid-column:1/-1}
+#list.v-list .card .num{width:30px;height:30px;font-size:13px;flex-shrink:0}
+@media(max-width:700px){#list.v-list .card>div:nth-child(2){grid-template-columns:1fr;row-gap:2px}}
+
+/* 🖼 كروت بالصور */
+#list.v-gallery .card{display:flex!important;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;position:relative}
+#list.v-gallery .card .cimg{height:170px;background:#1e293b center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center}
+#list.v-gallery .card .cimg.noimg{background:linear-gradient(135deg,#0f2a4a,#1e3a5f)}
+#list.v-gallery .card .cimg.noimg span{color:#cbd5e1;font-weight:700;padding:0 14px;text-align:center}
+#list.v-gallery .card .carea{position:absolute;top:10px;right:10px;background:rgba(15,23,42,.75);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px}
+#list.v-gallery .card .num{position:absolute;top:140px;right:12px;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#list.v-gallery .card>div:nth-child(3){padding:14px 14px 8px;min-width:0}
+#list.v-gallery .card>.cmp{margin:0 14px 12px!important}
+#list.v-gallery .card .eye{position:absolute;top:10px;left:10px;background:rgba(15,23,42,.6);border-radius:999px}
+#list.v-gallery .card .cmp{margin:0 14px 12px;align-self:flex-start}
+body:not(.pageMode) #list.v-gallery .card .cimg{height:130px}
+body:not(.pageMode) #list.v-gallery .card .num{top:100px}
+
+/* 📊 جدول */
+#list.v-table{display:block!important;padding:0}
+#list .vtw{overflow-x:auto}
+#list .vtab{width:100%;border-collapse:collapse;font-size:13.5px;min-width:820px}
+#list .vtab th{position:sticky;top:0;z-index:2;background:var(--card,#fff);text-align:right;padding:9px 8px;font-weight:700;border-bottom:2px solid rgba(148,163,184,.4);cursor:pointer;white-space:nowrap;user-select:none}
+#list .vtab th.on{color:var(--acc2,#b7860b)}
+#list .vtab tr.card{display:table-row;cursor:pointer;margin:0;padding:0;border-radius:0;box-shadow:none}
+#list .vtab td{padding:7px 8px;border-bottom:1px solid rgba(148,163,184,.2);vertical-align:middle}
+#list .vtab td:nth-child(2) b{white-space:nowrap}
+#list .vtab td.n{white-space:nowrap;direction:ltr;text-align:right}
+#list .vtab tr.card:hover td{background:rgba(212,160,23,.08)}
+#list .vtab tr.sel td{background:rgba(212,160,23,.15)}
+#list .vtab .num{display:inline-flex;width:28px;height:28px;font-size:12px;align-items:center;justify-content:center;border-radius:50%;color:#fff}
+#list .vtab td.act .cmp{position:static;white-space:nowrap}
+
+/* ===== اختيار الوحدة في أنظمة السداد (24-plan-unit.js) ===== */
+.plsec .plpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.35);border-radius:10px}
+.plsec .plpick label{font-weight:700;font-size:13.5px;white-space:nowrap}
+.plsec .plpick select{flex:1;min-width:0;max-width:100%;padding:7px 10px;border-radius:8px;border:1px solid #cbd5e1;font:inherit;font-size:13.5px;background:#fff;color:#0f172a}
+@media(max-width:600px){.plsec .plpick select{flex-basis:100%}}
+.plsec .plwarn{margin:-4px 0 10px;font-size:12.5px;color:#b45309;background:rgba(245,158,11,.1);border-radius:8px;padding:6px 10px}
+
+/* ===== ⭐ المفضلة (26-favorites.js) ===== */
+.favb{border:1px solid rgba(212,160,23,.55);background:#fff;color:#b7860b;border-radius:8px;padding:3px 8px;font-size:15px;line-height:1.2;cursor:pointer;margin-inline-end:4px;box-shadow:none}
+.favb.on{background:#fbbf24;color:#111;border-color:#f59e0b}
+.favb.wide{font-size:13px;padding:6px 10px;white-space:nowrap}
+.exsec .exc{position:relative}
+.exsec .exc>.favb{position:absolute;top:8px;left:8px;margin:0}
+#landing .fvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+#landing .fvc{background:var(--s1,#fff);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(15,23,42,.08);cursor:pointer;border:2px solid rgba(251,191,36,.6);transition:transform .15s}
+#landing .fvc:hover{transform:translateY(-3px)}
+#landing .fvimg{height:120px;background:#1e293b center/cover no-repeat;position:relative}
+#landing .fvimg span{position:absolute;bottom:8px;right:10px;background:rgba(15,23,42,.75);color:#fff;font-size:12px;padding:2px 9px;border-radius:999px}
+#landing .fvx{position:absolute;top:8px;left:8px;background:rgba(15,23,42,.7);color:#fff;border:0;border-radius:999px;width:28px;height:28px;cursor:pointer;font-size:13px}
+#landing .fvb{padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px}
+#landing .fvb>small{color:var(--mt,#64748b)}
+#landing .fvb>b{font-size:15px}#landing .fvb>b i{font-style:normal;font-size:12px;color:#b7860b}
+#landing .fvk{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+#landing .fvch{font-style:normal;font-size:12px;color:#b45309;background:rgba(245,158,11,.12);border-radius:6px;padding:2px 6px;align-self:flex-start}
+#landing .fvd{font-size:11px;color:#94a3b8}
+#landing .lfav h2 small{font-size:14px;color:var(--mt,#64748b);font-weight:600}
+#bFav i{font-style:normal;background:#fbbf24;color:#111;border-radius:999px;padding:0 6px;font-size:11px;margin-inline-start:3px}
+
+/* ===== 🏠 الشقق والأسعار (27-apartments.js) ===== */
+.aptsec .apt-of{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.aptsec .apt-of span{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.35);border-radius:8px;padding:6px 10px;font-size:13px}
+.aptsec .apt-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;position:sticky;top:0;z-index:3;background:var(--card,#fff);padding:6px 0}
+.aptsec .apt-g{display:flex;flex-wrap:wrap;gap:6px}
+.aptsec .apt-g span{cursor:pointer;border:1px solid rgba(148,163,184,.5);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap;user-select:none}
+.aptsec .apt-g span i{font-style:normal;opacity:.65;font-size:11.5px;margin-inline-start:3px}
+.aptsec .apt-g span.on{background:var(--acc,#d4a017);border-color:var(--acc,#d4a017);color:#111;font-weight:700}
+.aptsec .apt-s{font-size:13px;white-space:nowrap}.aptsec .apt-s select{padding:4px 8px;border-radius:8px;border:1px solid #cbd5e1;font:inherit;font-size:13px}
+.aptsec .apt-grp h4{margin:14px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.aptsec .apt-grp h4 small{font-weight:500;color:var(--mt,#64748b);font-size:12.5px}
+.aptsec .apt{border:1px solid rgba(148,163,184,.4);border-radius:14px;padding:10px;margin:0 0 10px;background:var(--card,#fff)}
+.aptsec .apt.apt-focus{border:2px solid #fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.2)}
+.aptsec .apt-h{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:start}
+.aptsec .apt-img{width:112px;height:92px;border-radius:10px;overflow:hidden;background:#f1f5f9;position:relative;cursor:zoom-in;display:flex;align-items:center;justify-content:center}
+.aptsec .apt-img img{width:100%;height:100%;object-fit:cover}
+.aptsec .apt-img>span{position:absolute;bottom:4px;left:4px;font-size:12px;background:rgba(15,23,42,.6);color:#fff;border-radius:6px;padding:0 5px}
+.aptsec .apt-img.noimg{cursor:default;background:linear-gradient(135deg,#e2e8f0,#f8fafc)}
+.aptsec .apt-img.noimg img{display:none}.aptsec .apt-img.noimg>span{position:static;background:none;color:#64748b;font-weight:700;font-size:13px}
+.aptsec .apt-n{font-weight:700;font-size:14.5px;line-height:1.5}
+.aptsec .apt-t{font-style:normal;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-inline-start:4px;white-space:nowrap}
+.aptsec .apt-t.ok{background:#dcfce7;color:#166534}.aptsec .apt-t.est{background:#fee2e2;color:#b91c1c}.aptsec .apt-t.from{background:#fef3c7;color:#92400e}.aptsec .apt-t.dt{background:#f1f5f9;color:#64748b}
+.aptsec .apt-m{font-size:12.5px;color:var(--mt,#64748b);margin:2px 0 6px}
+.aptsec .apt-k{display:flex;flex-wrap:wrap;gap:6px 18px}
+.aptsec .apt-k span{display:flex;flex-direction:column}.aptsec .apt-k small{font-size:11.5px;color:var(--mt,#64748b)}.aptsec .apt-k b{font-size:15.5px}
+.aptsec .apt-k .apt-af{color:#15803d;font-weight:600}
+.aptsec .apt-note{font-size:12px;color:#64748b;margin-top:6px;line-height:1.55}
+.aptsec .apt-act{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.aptsec .apt-act .favb{margin:0;font-size:17px}
+.aptsec .apt-act .apt-q{white-space:nowrap;font-size:13px}
+.aptsec .apt-dev{margin-top:8px;background:rgba(59,130,246,.06);border:1px dashed rgba(59,130,246,.35);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6}
+.aptsec .apt-pl{margin-top:8px}
+.aptsec .apt-pl>summary{cursor:pointer;font-weight:700;font-size:13.5px;padding:6px 10px;background:rgba(212,160,23,.1);border-radius:8px;list-style:none}
+.aptsec .apt-pl>summary::-webkit-details-marker{display:none}
+.aptsec .apt-pl>summary::after{content:' ▾'}.aptsec .apt-pl[open]>summary::after{content:' ▴'}
+.aptsec .apt-pt{overflow-x:auto;margin-top:6px}
+.aptsec .apt-pt table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+.aptsec .apt-pt th{text-align:right;font-weight:600;color:#64748b;padding:6px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+.aptsec .apt-pt td{padding:6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.aptsec .apt-pt td small{color:#64748b}
+.aptsec .apt-pt tr.apt-best td{background:rgba(34,197,94,.07)}
+.aptsec .apt-pt .apt-d{font-style:normal;color:#15803d;font-size:11.5px;display:block}
+.aptsec .apt-pt .apt-w{font-style:normal;color:#b45309;font-size:11.5px;display:block}
+.aptsec .apt-pt .apt-paid{display:block;color:#b45309;font-size:11.5px}
+.aptsec .apt-np{font-size:13px;margin:6px 0 0}
+.aptsec .apt-raw{margin-top:12px}
+@media(max-width:600px){.aptsec .apt-h{grid-template-columns:84px 1fr}.aptsec .apt-img{width:84px;height:76px}.aptsec .apt-act{grid-column:1/-1;flex-direction:row}.aptsec .apt-act>*{flex:1}}
+#landing .fvx{padding:0;line-height:28px;text-align:center;min-width:28px}
+@media(max-width:600px){
+ .aptsec .apt-pt table{min-width:0}.aptsec .apt-pt tr:first-child{display:none}
+ .aptsec .apt-pt table,.aptsec .apt-pt tbody,.aptsec .apt-pt tr,.aptsec .apt-pt td{display:block;width:auto}
+ .aptsec .apt-pt tr{border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;margin:0 0 8px;position:relative}
+ .aptsec .apt-pt td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:8px;text-align:left}
+ .aptsec .apt-pt td:first-child{display:block;text-align:right;font-weight:700;padding-inline-end:40px}
+ .aptsec .apt-pt td[data-l]::before{content:attr(data-l);color:#64748b;font-size:12px;text-align:right}
+ .aptsec .apt-pt td:last-child{position:absolute;top:6px;left:8px;padding:0}
+}
+@media(max-width:600px){.aptsec .apt-pt td:last-child{position:static;justify-content:flex-start;padding-top:4px}.aptsec .apt-pt td:first-child{padding-inline-end:0}.aptsec .apt-pt td[data-l]>b,.aptsec .apt-pt td[data-l]>small{margin-inline-start:auto}}
+@media(max-width:600px){.aptsec .apt-pt td,.aptsec .apt-pt td:last-child{display:block;text-align:left;overflow:hidden}.aptsec .apt-pt td[data-l]::before{float:right;margin-inline-end:10px}.aptsec .apt-pt td[data-l]>b,.aptsec .apt-pt td[data-l]>small{margin:0}.aptsec .apt-pt td small{display:inline}.aptsec .apt-pt td .apt-paid{display:block}.aptsec .apt-pt td:first-child{text-align:right}}
+.aptsec .apt-alt{font-size:12px;color:#475569;background:#f8fafc;border-radius:8px;padding:4px 8px;margin:2px 0 6px;line-height:1.6}
+
+/* ===== 🗺 الماستر بلان + 📊 دراسة السوق (28-masterplan-study.js) ===== */
+.mpsec .mp-main{position:relative;border-radius:12px;overflow:hidden;background:#0f172a;cursor:zoom-in;max-height:460px;display:flex;align-items:center;justify-content:center}
+.mpsec .mp-main img{width:100%;max-height:460px;object-fit:contain;display:block}
+.mpsec .mp-zoom{position:absolute;bottom:10px;left:10px;background:rgba(15,23,42,.75);color:#fff;font-size:12.5px;padding:4px 10px;border-radius:999px}
+.mpsec .mp-cap{font-size:12.5px;color:var(--mt,#64748b);margin:6px 0 0}
+.mpsec .mp-th{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
+.mpsec .mp-th>div{width:90px;height:64px;flex-shrink:0;border-radius:8px;overflow:hidden;border:2px solid transparent;cursor:pointer;opacity:.7}
+.mpsec .mp-th>div.on{border-color:var(--acc,#d4a017);opacity:1}.mpsec .mp-th img{width:100%;height:100%;object-fit:cover}
+.mpsec .mp-none{margin:0;font-size:13.5px}
+.stsec .st-src{font-size:12.5px;margin:0 0 8px}
+.stsec .st-ch{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:6px 10px;font-size:13px;margin:0 0 8px}
+.stsec .st-t th{width:150px;white-space:nowrap;vertical-align:top;color:#475569;font-weight:600}
+.stsec .st-t td{line-height:1.6}
+@media(max-width:600px){.mpsec .mp-main,.mpsec .mp-main img{max-height:300px}.stsec .st-t th{width:auto;white-space:normal}}
+
+/* ===== ⭐ الأحسن في العبور (29-fav-best.js) ===== */
+#landing .lbest .lb-sub{color:var(--mt,#64748b);font-size:13px;margin:-4px 0 12px}
+#landing .lb-tabs{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+#landing .lb-tabs button{font:inherit;font-size:16px;font-weight:700;cursor:pointer;border:2px solid rgba(212,160,23,.6);background:var(--s1,#fff);color:inherit;border-radius:14px;padding:10px 22px}
+#landing .lb-tabs button.on{background:#fbbf24;border-color:#f59e0b;color:#111}
+#landing .lb-tabs i{font-style:normal;font-size:12px;opacity:.7;margin-inline-start:4px}
+#landing .lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+#landing .bk{background:var(--s1,#fff);border-radius:16px;padding:12px;box-shadow:0 4px 18px rgba(15,23,42,.07)}
+#landing .bk h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+#landing .bk h4 small{font-weight:500;color:var(--mt,#64748b);font-size:12px}
+#landing .bc{display:flex;gap:10px;padding:8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+#landing .bc:hover{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.4)}
+#landing .bc+.bc{border-top:1px solid rgba(148,163,184,.25)}
+#landing .bc-n{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:#0f2a4a;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#landing .bc:first-of-type .bc-n{background:#f59e0b;color:#111}
+#landing .bc-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+#landing .bc-b>small{color:var(--mt,#64748b);font-size:12px}
+#landing .bc-b>b{font-size:13.5px;line-height:1.45}
+#landing .bc-c{font-style:normal;font-size:11.5px;color:#b7860b}
+#landing .bt-w,#landing .bt-ok{font-style:normal;font-size:10.5px;border-radius:5px;padding:0 5px;margin-inline-start:3px;font-weight:600}
+#landing .bt-w{background:#fef3c7;color:#92400e}#landing .bt-ok{background:#dcfce7;color:#166534}
+#landing .bc-big{font-size:18px;font-weight:800;color:#15803d}#landing .bc-big small{font-size:11.5px;font-weight:600;color:var(--mt,#64748b)}
+#landing .bc-k{font-size:12px;color:#475569}
+#landing .bc-pl{font-size:11.5px;color:#64748b;line-height:1.5}
+#landing .bk-more{margin-top:8px;width:100%;font-size:13px}
+/* 💰 ميزانية العميل */
+#landing .bu-box{background:var(--s1,#fff);border:2px solid rgba(34,197,94,.45);border-radius:16px;padding:14px;margin:0 0 16px}
+#landing .bu-box h3{margin:0 0 10px;font-size:17px}
+#landing .bu-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#landing .bu-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#475569}
+#landing .bu-f input,#landing .bu-f select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a}
+#landing .bu-res h4{margin:12px 0 8px;font-size:14.5px}
+#landing .bu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+#landing .bc.bu{border:1px solid rgba(148,163,184,.35)}
+#landing .bc.bu+.bc.bu{border-top:1px solid rgba(148,163,184,.35)}
+#landing .bu-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}#landing .bu-k b{color:#15803d;font-size:15px}
+#landing .bu-need{font-size:12px;color:#b45309}
+@media(max-width:700px){#landing .bu-f{grid-template-columns:1fr 1fr}}

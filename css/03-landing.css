@@ -1,0 +1,45 @@
+/* صفحة الواجهة */
+#landing{position:fixed;inset:0;z-index:2500;overflow:auto;display:none;background:var(--s0,#eef2f7);color:var(--tx,#0f172a);direction:rtl}
+#landing .lhero{min-height:78vh;background-size:cover;background-position:center;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:22px 5vw 26px}
+#landing .lnav{display:flex;justify-content:space-between;align-items:center}
+#landing .lbrand{font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px}
+#landing .lbrand b{display:inline-flex;width:36px;height:36px;border-radius:11px;background:var(--ac,#e0a800);color:var(--acx,#111);align-items:center;justify-content:center}
+#landing .lby{font-size:13px;color:#cbd5e1}
+#landing .lcopy{max-width:720px}
+#landing h1{font-size:clamp(32px,5vw,58px);line-height:1.15;margin:0 0 12px;font-weight:800;letter-spacing:-.5px;text-shadow:0 4px 24px rgba(0,0,0,.4)}
+#landing .lcopy p{font-size:clamp(15px,1.6vw,19px);color:#e2e8f0;margin:0 0 22px;max-width:560px}
+#landing .lsearch{display:flex;gap:8px;max-width:640px;margin:0 0 16px;background:rgba(255,255,255,.95);border-radius:999px;padding:6px;box-shadow:0 12px 34px rgba(0,0,0,.35)}#landing .lsearch input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;padding:8px 14px;color:#0f172a;outline:none}#landing .lsearch button{font-size:15px;padding:10px 22px;border-radius:999px}
+#landing .lcta{display:flex;gap:10px;flex-wrap:wrap}
+#landing .lcta button{font-size:16px;padding:13px 24px;border-radius:999px}
+#landing .lcta button.light{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px)}
+#landing .lstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+#landing .lstats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:16px;padding:12px 18px;min-width:120px}
+#landing .lstats b{display:block;font-size:24px;font-weight:800}#landing .lstats span{font-size:13px;color:#cbd5e1}
+#landing .lsec{padding:28px 5vw 6px}
+#landing .lsec h2{font-size:22px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+#landing .lsec h2::before{content:'';width:5px;height:22px;border-radius:4px;background:var(--ac,#e0a800)}
+#landing .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+#landing .lcard{background:var(--s1,#fff);border:1px solid var(--ln,#e2e8f0);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.08);transition:transform .18s,box-shadow .18s}
+#landing .lcard:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(15,23,42,.18)}
+#landing .limg{height:170px;background-size:cover;background-position:center;position:relative}
+#landing .limg span{position:absolute;top:10px;inset-inline-start:10px;background:rgba(7,13,26,.7);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+#landing .lbody{padding:12px 14px}#landing .lbody b{display:block;font-size:17px}#landing .lbody small{color:var(--mt,#64748b);font-weight:700}
+#landing .lmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#landing .lmeta span{font-size:12px;background:var(--s2,#f1f5f9);border-radius:999px;padding:3px 10px}
+#landing .ldevs{display:flex;flex-wrap:wrap;gap:8px}
+#landing .ldevs span{background:var(--s1,#fff);border:1px solid var(--ln,#e2e8f0);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;transition:all .15s}
+#landing .ldevs span:hover{border-color:var(--ac,#e0a800);transform:translateY(-1px)}
+#landing .ldevs i{font-style:normal;background:var(--ac,#e0a800);color:var(--acx,#111);border-radius:999px;padding:0 8px;margin-inline-start:6px;font-size:12px}
+#landing .lfoot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:26px 5vw 30px;color:var(--mt,#64748b);font-size:13px}
+body.present #landing .lfoot label{display:none}
+/* مربعات الأرقام = زراير */
+#landing .lstats button{font:inherit;color:inherit;text-align:right;cursor:pointer;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:16px;padding:12px 18px;min-width:120px;transition:background .15s,transform .15s,border-color .15s}
+#landing .lstats button:hover,#landing .lstats button:focus-visible{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);transform:translateY(-2px);outline:none}
+#landing .lstats button b{display:block;font-size:24px;font-weight:800}#landing .lstats button span{font-size:13px;color:#cbd5e1}
+#landing .ldevs{margin-top:12px;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);border-radius:16px;padding:12px;max-height:320px;overflow:auto}
+#landing .ldevs[hidden]{display:none}
+#landing .ldh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#landing .ldg{display:flex;flex-wrap:wrap;gap:6px}
+#landing .ldg button{font:inherit;font-size:13px;cursor:pointer;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;white-space:nowrap}
+#landing .ldg button:hover{background:rgba(255,255,255,.22)}
+#landing .ldg i{font-style:normal;opacity:.7;margin-inline-start:4px}
+@media(max-width:600px){#landing .lstats button{min-width:0;flex:1 1 calc(50% - 10px);padding:10px 12px}#landing .lstats button b{font-size:20px}}

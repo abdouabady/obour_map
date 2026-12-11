@@ -1,0 +1,22 @@
+// ===== التايبز والعروض الجاهزة تحت عرض السعر =====
+// ملف من ملفات أطلس مشاريع العبور – بيتحمل بالترتيب من index.html (كل الملفات بتشارك نفس المتغيرات)
+// ---------- quote reference: ready quotes, options, types ----------
+function qRefDraw(){const p=DB.projects.find(x=>x.id===$('#qProj').value)||{};const box=$('#qRef');if(!p.id){box.innerHTML='';return}
+ const sec=(t,n,body,open)=>`<details ${open?'open':''}><summary>${t} <span class="muted">(${n})</span></summary><div class="rb">${body}</div></details>`;
+ const tbl=(hd,rows)=>`<table><tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`;
+ const none='<div class="none">مفيش بيانات مسجلة للمشروع ده.</div>';
+ const units=p.units||[],inv=p.inventory||[],ex=p.examples||[],plans=p.plans||[],pay=p.payment||[],off=p.offers||[];
+ let h=`<h3>📚 المتاح في ${esc(p.name_ar)}: التايبز والعروض الجاهزة</h3>`;
+ h+=sec('🏠 التايبز والمساحات',units.length,units.length?tbl(['الوحدة','المساحة','السعر','ملاحظة',''],units.map((u,i)=>`<tr><td>${esc(u.type||'')}</td><td>${esc(u.area||'')}</td><td>${esc(u.price||'')}</td><td>${esc(u.notes||'')}</td><td><button class="light use" data-ut="${i}">استخدم</button></td></tr>`)):none,true);
+ h+=sec('📋 الوحدات المتاحة بالكود',inv.length,inv.length?tbl(['الكود','النوع','المساحة','الدور/الفيو','المرحلة','السعر','التاريخ',''],inv.map((u,i)=>`<tr><td>${esc(u.code||'')}</td><td>${esc(u.type||'')}</td><td>${esc(u.area?u.area+' م²':'')}${u.garden?(' + جاردن '+esc(u.garden)):''}</td><td>${esc([u.floor&&('الدور '+u.floor),u.view].filter(Boolean).join(' · '))}</td><td>${esc(u.phase||'')}</td><td>${fmt(u.price)}</td><td>${esc(u.date||'')}</td><td><button class="light use" data-ui="${i}">استخدم</button></td></tr>`)):none,inv.length&&inv.length<=12);
+ h+=sec('💵 عروض أسعار جاهزة من المطور',ex.length,ex.length?tbl(['الوحدة','المساحة','التشطيب','السعر','المقدم','القسط',''],ex.map((x,i)=>`<tr><td>${esc(x.unit||'')}</td><td>${esc(x.area||'')}</td><td>${esc(x.finish||'')}</td><td>${esc(x.price||'')}</td><td>${esc(x.down||'')}</td><td>${esc(x.installment||'')}</td><td><button class="light use" data-ex="${i}">📋 نسخ</button></td></tr>`)):none,ex.length&&ex.length<=10);
+ const planRows=plans.map((x,i)=>`<tr><td>${esc(x.label||'')}</td><td>${x.freq==='cash'?'كاش':Math.round((x.down||0)*100)+'%'}</td><td>${x.freq==='cash'?'—':esc(x.years||'')}</td><td>${x.discount?Math.round(x.discount*100)+'%':'—'}</td><td>${esc(x.note||'')}</td><td><button class="light use" data-pl="${i}">استخدم</button></td></tr>`);
+ h+=sec('🗓 أنظمة السداد',plans.length+pay.length,(plans.length?tbl(['النظام','المقدم','سنين','خصم','ملاحظة',''],planRows):'')+(pay.length?`<ul>${pay.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')||none,true);
+ h+=sec('🎁 العروض',off.length,off.length?`<ul>${off.map(o=>{const ex=o.until&&o.until<today;return `<li class="${ex?'exp':''}">${esc(o.text)}${o.until?` <small>(${ex?'انتهى ':'لحد '}${esc(o.until)})</small>`:''}</li>`}).join('')}</ul>`:none,off.some(o=>!o.until||o.until>=today));
+ box.innerHTML=h}
+$('#qRef').addEventListener('click',async e=>{const b=e.target.closest('.use');if(!b)return;const p=DB.projects.find(x=>x.id===$('#qProj').value)||{};
+ if(b.dataset.ui!==undefined){$('#qUnit').value=b.dataset.ui;qUnitChange();$('#qSheet').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.pl!==undefined){$('#qPlan').value=b.dataset.pl;qPlanChange();$('#qSheet').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.ut!==undefined){const u=(p.units||[])[+b.dataset.ut]||{};$('#qType').value=u.type||'';const ns=(String(u.area||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g)||[]).map(Number);const opt=[...$('#qArea').options].find(o=>ns.includes(+o.value));if(opt){$('#qArea').value=opt.value;qAreaChange();if($('#qUnit').value==='')$('#qType').value=u.type||$('#qType').value}else qCalc();$('#qSheet').scrollIntoView({behavior:'smooth'});return}
+ if(b.dataset.ex!==undefined){const x=(p.examples||[])[+b.dataset.ex]||{};const t=[`🏢 ${p.name_ar} – ${devName(p.developer)}`,x.unit&&`🏠 ${x.unit}`,x.area&&`📐 ${x.area}`,x.finish&&x.finish!=='—'&&`🧱 ${x.finish}`,x.price&&x.price!=='—'&&`💰 ${x.price}`,x.down&&x.down!=='—'&&`⬇ مقدم: ${x.down}`,x.installment&&x.installment!=='—'&&`🗓 القسط: ${x.installment}`,'* الأسعار قابلة للتغيير – يتم التأكيد قبل التعاقد'].filter(Boolean).join('\n');
+  try{await navigator.clipboard.writeText(t);toast('اتنسخ ✓ – الصقه في الواتساب')}catch(err){prompt('انسخ النص:',t)}}});

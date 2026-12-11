@@ -1,0 +1,28 @@
+/* نافذة عرض السعر ورسالة الواتساب */
+#qModal .box{max-width:1280px}
+.qlay{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+@media(max-width:1000px){.qlay{grid-template-columns:1fr}}
+.qform fieldset{border:1px solid var(--ln,#e2e8f0);border-radius:16px;padding:10px 14px 12px;margin:0 0 10px;background:var(--s2,#f8fafc)}
+.qform legend{font-weight:800;font-size:14.5px;padding:0 6px;display:flex;align-items:center;gap:6px}
+.qform legend b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ac,#e0a800);color:var(--acx,#111);align-items:center;justify-content:center;font-size:13px}
+#qModal .qform .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:4px 0 0}
+.qform .span2{grid-column:span 2}
+#qModal .qform select+input,#qModal .qform input+select,#qModal .qform select+select{margin-top:4px}
+.qform .qbig{font-size:18px!important;font-weight:800}
+.qside{position:sticky;top:0}
+.qside .qbtns{margin:0 0 10px}
+button.wa{background:#16a34a!important;color:#fff!important;border:0!important}
+#qSheet{margin-top:0}
+#qWa{display:none;border:2px solid #16a34a;border-radius:16px;padding:10px 12px;margin-bottom:10px;background:color-mix(in srgb,#16a34a 6%,var(--s1,#fff))}
+#qWa.open{display:block}
+#qModal .qwahead label{display:flex;flex-direction:row;font-size:13px;color:var(--tx,#111)}#qModal .qwahead input{width:auto}
+.qwahead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}.qwahead label{font-size:13px;display:flex;gap:4px;align-items:center;margin:0!important}.qwahead #qWaX{margin-inline-start:auto}
+#qWaTxt{width:100%;min-height:360px;font-family:inherit;font-size:14px;line-height:1.55;border-radius:12px;border:1px solid var(--ln,#e2e8f0);padding:10px 12px;direction:rtl;background:var(--s1,#fff);color:var(--tx,#111)}
+@media print{#qWa,.qform,.qbtns{display:none!important}}
+
+@media print{body.t-m *{box-shadow:none!important}}
+
+/* price per m² row */
+#qSheet tr.qppm th,#qSheet tr.qppm td{background:rgba(224,168,0,.10)}
+#qSheet tr.qmkt td{color:#166534}#qSheet tr.qmkt.qint td{color:#b45309}
+@media print{#qSheet tr.qint{display:none!important}}

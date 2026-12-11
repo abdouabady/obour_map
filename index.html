@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a4a">
+<meta name="robots" content="noindex, nofollow">
+<title>أطلس المشاريع</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:linear-gradient(180deg,#0f2a4a,#070d1a);color:#fff;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+.w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+img{width:96px;height:96px;border-radius:24px;box-shadow:0 14px 40px rgba(224,168,0,.25)}
+h1{font-size:26px;margin:18px 0 6px}
+p{margin:0 0 22px;color:#93a3bd;font-size:14px;line-height:1.7}
+form{width:100%;max-width:340px;display:none}
+input{width:100%;height:54px;border-radius:16px;border:1px solid #243150;background:#111a2e;color:#fff;font-size:18px;text-align:center;padding:0 14px;outline:none;letter-spacing:1px}
+input:focus{border-color:#e0a800}
+button{width:100%;height:54px;margin-top:12px;border:0;border-radius:16px;background:#e0a800;color:#111;font-size:17px;font-weight:800}
+button:disabled{opacity:.6}
+.err{color:#fda4af;min-height:22px;margin-top:10px;font-size:14px}
+.sp{width:34px;height:34px;border:3px solid rgba(255,255,255,.2);border-top-color:#e0a800;border-radius:50%;animation:r 1s linear infinite;margin-top:22px}
+@keyframes r{to{transform:rotate(360deg)}}
+label{display:flex;gap:8px;align-items:center;justify-content:center;color:#93a3bd;font-size:13px;margin-top:12px}
+label input{width:auto;height:auto}
+</style>
+</head>
+<body>
+<div class="w">
+ <img src="icons/icon-192.png" alt="">
+ <h1>أطلس المشاريع</h1>
+ <p id="msg">بيحمّل…</p>
+ <div class="sp" id="sp"></div>
+ <form id="f" autocomplete="off">
+  <input id="pw" type="password" inputmode="text" placeholder="الرقم السري" autocomplete="current-password">
+  <label><input type="checkbox" id="show"> اظهر الرقم</label>
+  <button id="go" type="submit">افتح الأطلس</button>
+  <div class="err" id="err"></div>
+ </form>
+</div>
+<script>
+(async function(){
+const $=s=>document.querySelector(s);
+const qs=location.search.replace(/[?&]lock=1/,'').replace(/^&/,'?');
+const go=()=>location.replace('app.html'+(qs&&qs!=='?'?qs:''));
+if(!('serviceWorker' in navigator)||!window.crypto||!crypto.subtle){$('#msg').textContent='المتصفح ده مش بيدعم الأبلكيشن – افتحه من Chrome';$('#sp').remove();return}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('atlas-sec',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const getK=async()=>{const db=await idb();return new Promise(res=>{const q=db.transaction('k').objectStore('k').get('key');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})};
+const putK=async k=>{const db=await idb();return new Promise(res=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(k,'key');t.oncomplete=res})};
+const delK=async()=>{const db=await idb();return new Promise(res=>{const t=db.transaction('k','readwrite');t.objectStore('k').delete('key');t.oncomplete=res})};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function swReady(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+ if(navigator.serviceWorker.controller)return;await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,6000)})}
+let C=null;
+try{C=await (await fetch('crypt.json',{cache:'no-store'})).json()}catch(e){try{const c=await caches.match('crypt.json');if(c)C=await c.json()}catch(e2){}}
+if(/[?&]lock=1/.test(location.search))await delK();
+if(!C){ // نسخة من غير تشفير
+ await swReady().catch(()=>{});go();return}
+try{const caches_=await caches.open('atlas-data');caches_.put('crypt.json',new Response(JSON.stringify(C)))}catch(e){}
+const have=await getK().catch(()=>null);
+if(have){$('#msg').textContent='بيفتح…';await swReady().catch(()=>{});go();return}
+$('#sp').remove();$('#msg').innerHTML='اكتب الرقم السري مرة واحدة بس<br>والموبايل هيفتكره بعد كده';$('#f').style.display='block';$('#pw').focus();
+$('#show').onchange=e=>$('#pw').type=e.target.checked?'text':'password';
+$('#f').onsubmit=async e=>{e.preventDefault();const pw=$('#pw').value;if(!pw)return;$('#go').disabled=true;$('#go').textContent='بيتأكد…';$('#err').textContent='';
+ try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(C.salt),iterations:C.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const chk=b64(C.check);const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:chk.slice(0,12)},key,chk.slice(12)));
+  if(pt!=='atlas-ok')throw 0;
+  await putK(key);$('#go').textContent='بيفتح…';await swReady();go()}
+ catch(err){$('#err').textContent='الرقم السري غلط';$('#go').disabled=false;$('#go').textContent='افتح الأطلس';$('#pw').select()}};
+})();
+</script>
+</body>
+</html>

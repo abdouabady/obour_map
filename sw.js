@@ -1,0 +1,41 @@
+// ===== أطلس المشاريع – Service Worker (اتعمل أوتوماتيك من build-pwa.py – متعدلش هنا) =====
+const VERSION='20261211-2232-06c350a3';
+const ENC=true;               // البيانات والصور متشفرة على السيرفر، وبتتفك هنا على الموبايل بس
+const CORE='atlas-core-'+VERSION, DATA='atlas-data', IMG='atlas-img-v1', TILE='atlas-tiles-v1', FONT='atlas-font-v1';
+const PRECACHE=["index.html", "app.html", "manifest.webmanifest", "css/01-base.css", "css/02-theme.css", "css/03-landing.css", "css/04-units.css", "css/05-quote.css", "css/06-polish.css", "css/07-mobile-app.css", "js/01-core.js", "js/02-map.js", "js/03-list.js", "js/04-project.js", "js/05-quote.js", "js/06-edit.js", "js/07-backup.js", "js/08-visibility.js", "js/09-quote-ref.js", "js/10-navigation.js", "js/11-developer.js", "js/12-edits-save.js", "js/13-type-editor.js", "js/14-theme-landing.js", "js/15-units.js", "js/16-layout-whatsapp.js", "js/17-resizer.js", "js/18-budget.js", "js/19-script.js", "js/20-gsearch.js", "js/21-compare.js", "js/22-price-editor.js", "js/23-views.js", "js/24-plan-unit.js", "js/25-legal.js", "js/26-favorites.js", "js/27-apartments.js", "js/28-masterplan-study.js", "js/29-fav-best.js", "js/30-mobile-app.js", "js/99-boot.js", "lib/leaflet/images/layers-2x.png", "lib/leaflet/images/layers.png", "lib/leaflet/images/marker-icon-2x.png", "lib/leaflet/images/marker-icon.png", "lib/leaflet/images/marker-shadow.png", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js", "data/favorites.js", "data/map-layers.js", "data/projects.js", "icons/apple-touch-180.png", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CORE).then(c=>c.addAll(PRECACHE)).then(()=>{if(!self.registration.active)return self.skipWaiting()}))});
+self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting();if(e.data==='lock')KEY=null});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{const keep=[CORE,DATA,IMG,TILE,FONT];
+ for(const k of await caches.keys())if(!keep.includes(k))await caches.delete(k);await self.clients.claim()})())});
+const trim=async(name,max)=>{const c=await caches.open(name);const k=await c.keys();for(let i=0;i<k.length-max;i++)await c.delete(k[i])};
+
+// ---------- المفتاح (محفوظ على الموبايل بعد ما تكتب الرقم السري مرة) ----------
+let KEY=null;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('atlas-sec',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function getKey(){if(KEY)return KEY;try{const db=await idb();KEY=await new Promise(res=>{const q=db.transaction('k').objectStore('k').get('key');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){KEY=null}return KEY}
+async function dropKey(){KEY=null;try{const db=await idb();db.transaction('k','readwrite').objectStore('k').delete('key')}catch(e){}}
+const TYPES={js:'application/javascript; charset=utf-8',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',json:'application/json'};
+async function dec(resp,url){if(!ENC||!resp||!resp.ok)return resp;const ext=(url.split('?')[0].split('.').pop()||'').toLowerCase();
+ const key=await getKey();const isJs=ext==='js';
+ const relock=()=>isJs?new Response('location.replace("index.html?lock=1")',{headers:{'Content-Type':TYPES.js}}):new Response('',{status:403});
+ if(!key)return relock();
+ try{const b=await resp.arrayBuffer();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12));
+  return new Response(pt,{headers:{'Content-Type':TYPES[ext]||'application/octet-stream'}})}
+ catch(e){await dropKey();return relock()}}
+
+// البيانات: من النت الأول (علشان الأسعار تبقى آخر حاجة)، ولو مفيش نت من آخر نسخة محفوظة
+async function networkFirst(req,cacheName,timeoutMs){const c=await caches.open(cacheName);const key=req.url.split('?')[0];
+ try{const r=await Promise.race([fetch(req,{cache:'no-store'}),new Promise((_,rej)=>setTimeout(()=>rej('t'),timeoutMs))]);if(r&&r.ok){c.put(key,r.clone());return r}throw 0}
+ catch(e){const m=await c.match(key)||await caches.match(key,{ignoreSearch:true});if(m)return m;return fetch(req)}}
+async function cacheFirst(req,cacheName,max){const c=await caches.open(cacheName);const m=await c.match(req,{ignoreSearch:cacheName===IMG});if(m)return m;
+ const r=await fetch(req);if(r&&(r.ok||r.type==='opaque')){c.put(req,r.clone());if(max)trim(cacheName,max)}return r}
+self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')return;const u=new URL(req.url);
+ if(u.origin===location.origin){
+  if(req.mode==='navigate'){e.respondWith(networkFirst(req,CORE,3500).catch(()=>caches.match(u.pathname.endsWith('app.html')?'app.html':'index.html')));return}
+  if(u.pathname.includes('/data/')){e.respondWith(networkFirst(req,DATA,4000).then(r=>dec(r,u.pathname)));return}
+  if(u.pathname.includes('/assets/')){e.respondWith(cacheFirst(req,IMG,0).then(r=>dec(r,u.pathname)));return}
+  if(/asset-list\.json$|sw\.js$|crypt\.json$/.test(u.pathname))return;
+  e.respondWith(caches.match(req,{ignoreSearch:true}).then(m=>m||fetch(req)));return}
+ if(/basemaps\.cartocdn\.com|arcgisonline\.com|tile\.openstreetmap|tiles\./.test(u.host)){e.respondWith(cacheFirst(req,TILE,1500).catch(()=>new Response('',{status:504})));return}
+ if(/fonts\.(googleapis|gstatic)\.com/.test(u.host)){e.respondWith(cacheFirst(req,FONT,40).catch(()=>new Response('',{status:504})));return}
+});

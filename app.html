@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script>window.ATLAS_ENC=1;if(!(navigator.serviceWorker&&navigator.serviceWorker.controller))location.replace("index.html"+location.search)</script>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0f2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الأطلس">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أطلس المشاريع – العبور والعاصمة والمقطم وزهراء المعادي</title>
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/01-base.css">
+<link rel="stylesheet" href="css/02-theme.css">
+<link rel="stylesheet" href="css/03-landing.css">
+<link rel="stylesheet" href="css/04-units.css">
+<link rel="stylesheet" href="css/05-quote.css">
+<link rel="stylesheet" href="css/06-polish.css">
+<link rel="stylesheet" href="css/07-mobile-app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <header>
+      <h1>أطلس المشاريع</h1>
+      <div class="sub" id="stats"></div>
+      <div class="tools">
+        <button id="bHome" class="light" title="رجوع للرئيسية">🏠 الرئيسية</button>
+        <button id="bBack" class="light" title="رجوع خطوة (لحد 10 خطوات)">↩ رجوع</button>
+        <button id="bPresent">🖥 وضع العرض</button>
+        <button id="bQuote" class="light">💰 عرض سعر</button>
+        <button id="bVis" class="light">👁 المشاريع على الخريطة</button>
+        <button id="bEdit">✎ وضع التعديل</button>
+        <button id="bAdd" class="light" style="display:none">+ مشروع جديد</button>
+        <button id="bExport" class="light internal">⬇ تصدير قاعدة البيانات</button>
+        <button id="bBackup" class="light internal">نسخة احتياطية كاملة</button>
+        <label class="btn light internal" style="background:#fff;color:#111;border:1px solid #e8e4da">استيراد<input type="file" id="fImport" accept=".json,.js" hidden></label>
+      </div>
+    </header>
+    <div id="bkBanner" class="internal"></div>
+    <div class="filters">
+      <div class="srow"><input id="search" placeholder="ابحث باسم المشروع أو المطور أو المنطقة…"><select id="sMode" title="البحث في"><option value="">الكل</option><option value="p">المشروع</option><option value="d">المطور</option><option value="u">نوع الوحدة</option></select></div>
+      <div class="chips" id="areaChips">
+        <span class="chip on" data-a="">الكل</span><span class="chip" data-a="nl">بدون موقع</span>
+      </div>
+      <div class="prow" id="priceRow"><span class="plbl2">📐 سعر المتر</span><input id="fPpmLo" inputmode="decimal" placeholder="من (مثلًا 20)"><input id="fPpmHi" inputmode="decimal" placeholder="لحد (مثلًا 25)"><span class="plbl2">💰 سعر الوحدة</span><input id="fPrLo" inputmode="decimal" placeholder="من (مليون)"><input id="fPrHi" inputmode="decimal" placeholder="لحد (مليون)"><select id="fSort"><option value="">الترتيب: الافتراضي</option><option value="pr-asc">💰 سعر الوحدة: الأرخص الأول</option><option value="pr-desc">💰 سعر الوحدة: الأغلى الأول</option><option value="ppm-asc">📐 سعر المتر: الأرخص الأول</option><option value="ppm-desc">📐 سعر المتر: الأغلى الأول</option></select><button class="light use" id="fPClear" title="امسح فلاتر السعر والترتيب">✕</button></div>
+      <div class="row"><select id="fDev"></select><select id="fType"><option value="">كل الأنواع</option><option value="سكني">سكني (شامل المختلط)</option><option value="تجاري">تجاري (شامل المختلط)</option><option value="فيلات">فيلات وتاون هاوس</option><option value="سكني + تجاري">مختلط سكني + تجاري</option></select></div>
+    </div>
+    <div id="list"></div>
+    <div id="detail"></div>
+    <div id="tray"><span id="trayTxt"></span><button class="on" id="bCmp">قارن</button><button class="light" id="bCmpClear">مسح</button></div>
+  </aside>
+  <div id="resizer" title="اسحب لتغيير عرض اللوحة – دبل كليك يرجّعها للعرض الأصلي"></div>
+  <div id="map"><div id="msearch"><input id="msQ" placeholder="🔎 ابحث بمشروع أو مطور…" autocomplete="off"><div class="msmode" id="msMode"><span class="on" data-m="">الكل</span><span data-m="p">مشروع</span><span data-m="d">مطور</span></div><div id="msRes"></div></div><div id="cmpOnly">🔍 الخريطة بتعرض مشاريع المقارنة بس<button class="light" id="cmpShowAll">اعرض الكل</button></div><div id="mode">⚠️ وضع التعديل – أي تغيير بيتسجل في قاعدة البيانات · اسحب الدبوس لتصحيح مكانه</div></div>
+</div>
+<div id="edModal"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📝 التعديلات اللي عملتها في المتصفح</h2><button id="edClose">✕ إغلاق</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="on" id="edSaveAll">💾 احفظ كل التعديلات في الملف</button><button class="light" id="edDir" title="اختار فولدر data اللي جوه فولدر الأطلس">📁 فولدر الحفظ</button><button class="light" id="edMig">🖼 انقل صور المتصفح لفولدر assets</button></div><div id="edBody"></div></div></div>
+<div id="visModal"><div class="box">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👁 المشاريع على الخريطة</h2><button id="visClose">✕ إغلاق</button></div>
+<p class="muted" style="margin:4px 0">علّم على اللي عايزه يظهر. الإخفاء هنا للخريطة بس، والمشروع بيفضل في القايمة. اختياراتك بتتحفظ.</p>
+<div class="vrow"><button class="on" id="visAll">إظهار الكل</button><button class="light" id="visNone">إخفاء الكل</button><button class="light" id="visFilt">إظهار نتايج البحث/الفلتر الحالي بس</button><button class="light" id="visInv">عكس الاختيار</button></div>
+<h3>حسب المنطقة</h3><div class="vrow" id="visArea"></div>
+<h3>حسب النوع</h3><div class="vrow" id="visType"></div>
+<h3>حسب المطور والمشروع</h3><div id="visDev"></div>
+</div></div>
+<div id="lb"><button class="x" onclick="document.getElementById('lb').style.display='none'">✕ إغلاق</button><img id="lbImg" alt=""></div>
+<div id="toast"></div>
+<div id="qModal"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">💰 عرض سعر</h2><button id="qClose">✕ إغلاق</button></div>
+<div class="qlay"><div class="qform">
+ <fieldset><legend><b>1</b> الوحدة</legend><div class="qgrid">
+  <div class="span2"><label>المشروع</label><input id="qProjQ" class="qsearch" placeholder="🔎 ابحث باسم المشروع أو المطور"><select id="qProj"></select></div>
+  <div class="span2"><label>الوحدة (من المتاح المسجّل)</label><select id="qUnit"></select></div>
+  <div class="span2"><label>نوع الوحدة / الوصف</label><input id="qType" placeholder="مثلًا: 3 غرف – دور أول"></div>
+  <div><label>المساحة م²</label><select id="qArea"></select><input id="qAreaM" type="number" step="any" placeholder="اكتب المساحة م²"></div>
+  <div><label>سعر المتر</label><input id="qPpm" type="number" step="any"></div>
+  <div class="span2"><label>إجمالي السعر قبل الخصم</label><input id="qPrice" type="number" step="any" class="qbig"></div>
+ </div></fieldset>
+ <fieldset><legend><b>2</b> نظام السداد</legend><div class="qgrid">
+  <div class="span2"><label>اختار نظام جاهز</label><select id="qPlan"></select></div>
+  <div><label>مقدم %</label><input id="qDown" type="number" step="any" value="10"></div>
+  <div><label>عدد السنين</label><input id="qYears" type="number" step="any" value="5"></div>
+  <div><label>الأقساط</label><select id="qFreq"><option value="m">شهري</option><option value="q">ربع سنوي</option><option value="s">نصف سنوي</option><option value="y">سنوي</option></select></div>
+  <div><label>خصم %</label><input id="qDisc" type="number" step="any" value="0"></div>
+  <div class="span2"><label>دفعات إضافية (10@18 = 10% بعد 18 شهر)</label><input id="qExtra" placeholder="10@18, 5@24"></div>
+ </div></fieldset>
+ <fieldset><legend><b>3</b> الجراج والكلوب والصيانة</legend><div class="qgrid">
+  <div><label>جراج (0 = مجاني)</label><input id="qGarage" type="number" step="any" value="0"><select id="qGarageP"><option value="inst">بيتقسط مع الأقساط</option><option value="cash">مع التعاقد</option><option value="at">في شهر معين</option></select><input id="qGarageM" type="number" placeholder="بعد كام شهر" style="display:none"></div>
+  <div><label>كلوب هاوس (0 = مجاني)</label><input id="qClub" type="number" step="any" value="0"><select id="qClubP"><option value="inst">بيتقسط مع الأقساط</option><option value="cash">مع التعاقد</option><option value="at">في شهر معين</option></select><input id="qClubM" type="number" placeholder="بعد كام شهر" style="display:none"></div>
+  <div><label>وديعة صيانة %</label><input id="qMaint" type="number" step="any" value="0"></div>
+ </div></fieldset>
+ <fieldset><legend><b>4</b> العميل</legend><div class="qgrid">
+  <div><label>اسم العميل</label><input id="qClient"></div>
+  <div><label>تاريخ التعاقد</label><input id="qDate" type="date"></div>
+  <div class="span2"><label>اسم البروكر / الشركة</label><input id="qBroker" value="عبده عبادي – i vision"></div>
+ </div></fieldset>
+</div>
+<div class="qside">
+<div class="qbtns"><button class="on" id="qCalc">احسب</button><button class="wa" id="qCopy">📲 رسالة واتساب</button><button class="light" id="qPrint">🖨 طباعة / PDF</button><button class="light" id="qSchedT">جدول الأقساط</button></div>
+<div id="qWa"><div class="qwahead"><b>📲 رسالة الواتساب</b><label><input type="checkbox" id="qWaAll"> كل أنظمة السداد</label><label><input type="checkbox" id="qWaLtd" checked> Limited Availability</label><button class="light use" id="qWaX">✕</button></div>
+<textarea id="qWaTxt" spellcheck="false"></textarea>
+<div class="qbtns"><button class="on" id="qWaCopy">📋 انسخ الرسالة</button><input id="qWaPh" inputmode="tel" placeholder="رقم العميل (اختياري) 01xxxxxxxxx" style="width:210px;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--ln,#e2e8f0)"><button class="wa" id="qWaOpen">🟢 ابعت من واتساب بيزنس (ويب)</button><small class="muted">تقدر تعدّل في الرسالة قبل ما تنسخها</small></div></div>
+<div id="qSheet"></div></div></div>
+<div id="qRef"></div>
+</div></div>
+<div id="cmpModal"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">مقارنة المشاريع</h2><button id="cmpClose">✕ إغلاق</button></div><div class="scroll" id="cmpBody"></div><p style="font-size:12px;color:#64748b">المسافات خط مستقيم على الخريطة لأقرب مدخل/مخرج رئيسي متعلّم عليه، مش مسافة سواقة.</p></div></div>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="data/projects.js"></script>
+<script src="data/map-layers.js"></script>
+<script src="js/01-core.js"></script>
+<script src="js/02-map.js"></script>
+<script src="js/03-list.js"></script>
+<script src="js/04-project.js"></script>
+<script src="js/05-quote.js"></script>
+<script src="js/06-edit.js"></script>
+<script src="js/07-backup.js"></script>
+<script src="js/08-visibility.js"></script>
+<script src="js/09-quote-ref.js"></script>
+<script src="js/10-navigation.js"></script>
+<script src="js/11-developer.js"></script>
+<script src="js/12-edits-save.js"></script>
+<script src="js/13-type-editor.js"></script>
+<script src="js/14-theme-landing.js"></script>
+<script src="js/15-units.js"></script>
+<script src="js/16-layout-whatsapp.js"></script>
+<script src="js/17-resizer.js"></script>
+<script src="js/18-budget.js"></script>
+<script src="js/19-script.js"></script>
+<script src="js/20-gsearch.js"></script>
+<script src="js/21-compare.js"></script>
+<script src="js/22-price-editor.js"></script>
+<script src="js/23-views.js"></script>
+<script src="js/24-plan-unit.js"></script>
+<script src="js/25-legal.js"></script>
+<script src="data/favorites.js"></script>
+<script src="js/26-favorites.js"></script>
+<script src="js/27-apartments.js"></script>
+<script src="js/28-masterplan-study.js"></script>
+<script src="js/29-fav-best.js"></script>
+<script src="js/30-mobile-app.js"></script>
+<script src="js/99-boot.js"></script>
+</body>
+</html>

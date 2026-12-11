@@ -1,0 +1,139 @@
+/* ===== أطلس المشاريع – طبقة أبلكيشن الموبايل (PWA) =====
+   بتتحمّل بعد 06-polish.css في نسخة الموبايل بس. مبتغيرش أي حاجة في نسخة اللابتوب. */
+:root{--navh:64px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+html,body{overscroll-behavior-y:contain}
+body.mob{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;touch-action:manipulation}
+body.mob *{-webkit-touch-callout:none}
+body.mob input,body.mob select,body.mob textarea{font-size:16px!important} /* يمنع الزووم لوحده لما تدوس على خانة */
+body.mob button,body.mob .chip,body.mob select{min-height:40px}
+
+/* ---------- حاجات اللابتوب اللي مالهاش لازمة هنا ---------- */
+body.mob #side header .tools,body.mob #side header .sub,body.mob #bkBanner,body.mob #mapFab,body.mob #resizer,
+body.mob #edModal,body.mob #mode,body.mob #bEdit,body.mob #bAdd,body.mob #moreWrap,body.mob .lfoot label,
+body.mob #vbar .vseg button[data-v="table"],body.mob #msMode{display:none!important}
+
+/* ---------- الشريط اللي فوق: صغير وثابت ---------- */
+body.mob #side{height:100dvh!important;width:100%!important;padding-bottom:calc(var(--navh) + var(--safe-b))}
+body.mob #side header{padding:calc(8px + var(--safe-t)) 12px 8px!important;display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+body.mob #side header h1{font-size:0!important;gap:0!important;flex:0 0 auto}
+body.mob #side header h1::before{margin:0;width:38px;height:38px;font-size:18px}
+body.mob #gsearch{position:relative!important;top:auto!important;left:auto!important;width:auto!important;flex:1 1 auto;margin:0!important}
+body.mob #gsQ{height:42px;border-radius:999px!important;padding:0 16px!important;font-size:15px!important;width:100%}
+body.mob #gsRes{max-height:calc(100dvh - 150px)!important;border-radius:18px!important}
+body.mob #gsRes>div,body.mob #gsRes [data-i]{padding:12px 14px!important;min-height:48px}
+.mfbtn{flex:0 0 auto;position:relative;width:42px;height:42px;min-height:42px!important;border-radius:50%!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
+.mfbtn i{position:absolute;top:-4px;left:-4px;background:var(--ac,#e0a800);color:var(--acx,#111);font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 4px}
+.mfbtn i:empty{display:none}
+
+/* ---------- صف المناطق: سطر واحد بيتسحب بالعرض ---------- */
+body.mob #mChips{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:8px 12px 6px;scrollbar-width:none;flex-shrink:0;scroll-snap-type:x proximity}
+body.mob #mChips::-webkit-scrollbar{display:none}
+body.mob #mChips .chip{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;display:inline-flex;align-items:center}
+body.mob.fcomp #mChips{display:none}
+
+/* ---------- الفلاتر جوه شيت تحت ---------- */
+body.mob #fSheet .filters{display:block!important;padding:0!important;background:transparent!important}
+body.mob #fSheet .prow,body.mob #fSheet .row,body.mob #fSheet .srow{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+body.mob #fSheet .prow .plbl2{grid-column:1/-1;margin-top:4px;font-weight:800}
+body.mob #fSheet .prow #fSort{grid-column:1/-1}
+body.mob #fSheet input,body.mob #fSheet select{width:100%!important;height:46px;border-radius:12px}
+body.mob #fSheet .srow{grid-template-columns:1fr 110px}
+
+/* ---------- الكروت ---------- */
+body.mob #list{padding:4px 12px 16px!important;-webkit-overflow-scrolling:touch}
+body.mob .card{border-radius:18px!important;margin:10px 0!important;transition:transform .12s ease}
+body.mob .card:active{transform:scale(.985)}
+body.mob #vbar{padding:4px 12px!important;border:0!important}
+body.mob #vbar #vFilt{display:none!important}
+body.mob #tray{position:fixed!important;bottom:calc(var(--navh) + var(--safe-b) + 8px)!important;left:10px!important;right:10px!important;border-radius:16px;z-index:2400;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+/* ---------- صفحة المشروع ---------- */
+body.mob #detail{padding-bottom:24px}
+body.mob .dhead{border-radius:0 0 26px 26px!important;margin:0 -12px 12px!important;padding-top:calc(14px + var(--safe-t))!important}
+body.mob .dhead>button,body.mob .dhead .dbtns button{border-radius:999px!important}
+body.mob .gal{display:flex!important;overflow-x:auto;gap:8px;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;grid-template-columns:none!important}
+body.mob .gal::-webkit-scrollbar{display:none}
+body.mob .gal>div{flex:0 0 82%;scroll-snap-align:center}
+body.mob .gal img{width:100%;height:220px;object-fit:cover;border-radius:16px}
+body.mob .sec{border-radius:18px!important}
+body.mob table{font-size:13px}
+body.mob .scroll{-webkit-overflow-scrolling:touch}
+
+/* ---------- الخريطة تاخد الشاشة كلها فوق الشريط ---------- */
+body.mob.mapOpen #map{position:fixed!important;inset:0 0 calc(var(--navh) + var(--safe-b)) 0!important;height:auto!important;z-index:1200;display:block!important}
+body.mob.mapOpen #side{display:none!important}
+body.mob #msearch{top:calc(10px + var(--safe-t))!important;left:10px!important;right:10px!important;width:auto!important}
+body.mob #msQ{height:46px;border-radius:999px!important;font-size:16px!important;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+body.mob .leaflet-control-zoom{display:none}
+body.mob .leaflet-control-layers{margin-top:70px!important}
+#mLocate{position:fixed;z-index:1250;left:14px;bottom:calc(var(--navh) + var(--safe-b) + 16px);width:50px;height:50px;border-radius:50%;font-size:22px;display:none;box-shadow:0 8px 22px rgba(0,0,0,.3);background:var(--s1,#fff);color:var(--tx,#111);border:1px solid var(--ln,#e2e8f0)}
+body.mob.mapOpen #mLocate{display:block}
+
+/* ---------- النوافذ (عرض السعر، المقارنة…) = شاشات كاملة ---------- */
+body.mob #qModal,body.mob #cmpModal,body.mob #visModal{padding:0!important;bottom:calc(var(--navh) + var(--safe-b))!important;background:var(--s0,#eef2f7)!important;overscroll-behavior:contain}
+body.mob #qModal .box,body.mob #cmpModal .box,body.mob #visModal .box{border-radius:0!important;min-height:100%;max-width:none!important;padding:0 14px 24px!important;border:0!important;box-shadow:none!important}
+body.mob #qModal .box>div:first-child,body.mob #cmpModal .box>div:first-child,body.mob #visModal .box>div:first-child{position:sticky;top:0;z-index:5;background:var(--br,#0f2a4a);color:#fff;margin:0 -14px 12px;padding:calc(12px + var(--safe-t)) 14px 12px}
+body.mob #qModal h2,body.mob #cmpModal h2,body.mob #visModal h2{color:#fff}
+body.mob .qgrid{grid-template-columns:1fr 1fr!important;gap:8px!important}
+body.mob .qbtns{position:sticky;bottom:0;z-index:4;background:var(--s0,#eef2f7);padding:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+body.mob .qbtns button{flex:1 1 45%}
+body.mob #qWaTxt{min-height:260px}
+body.mob #qWaPh{width:100%!important}
+body.mob fieldset{border-radius:16px}
+
+/* ---------- الصفحة الرئيسية ---------- */
+body.mob #landing{bottom:calc(var(--navh) + var(--safe-b))!important;overscroll-behavior:contain}
+body.mob #landing .lhero{padding-top:calc(14px + var(--safe-t))!important}
+body.mob #landing .lhero h1{font-size:34px!important;line-height:1.15}
+body.mob #landing .lcta{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+body.mob #landing .lcta button:first-child{grid-column:1/-1}
+
+/* ---------- عارض الصور ---------- */
+body.mob #lb{z-index:3000!important;display:none;touch-action:pan-x pan-y pinch-zoom}
+body.mob #lb img{max-height:100dvh;object-fit:contain;margin-top:50%;transform:translateY(-50%)}
+body.mob #lb img.big{margin-top:0;transform:none;max-height:none}
+body.mob #lb .x{top:calc(12px + var(--safe-t))!important;border-radius:999px}
+#lbN{position:fixed;bottom:calc(18px + var(--safe-b));left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 12px;font-size:13px;z-index:3;direction:ltr}
+.lbArr{position:fixed;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45)!important;color:#fff!important;border:0!important;font-size:22px}
+#lbPrev{right:8px}#lbNext{left:8px}
+
+/* ---------- الشريط اللي تحت (التابات) ---------- */
+#mNav{position:fixed;left:0;right:0;bottom:0;z-index:2600;height:calc(var(--navh) + var(--safe-b));padding-bottom:var(--safe-b);display:flex;background:color-mix(in srgb,var(--s1,#fff) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln,#e2e8f0);box-shadow:0 -6px 24px rgba(15,23,42,.08);direction:rtl}
+#mNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none!important;border:0!important;box-shadow:none!important;color:var(--mt,#64748b)!important;font:inherit;font-size:11px;font-weight:700;padding:6px 0 4px;border-radius:0!important;position:relative;min-height:0}
+#mNav button .ic{font-size:21px;line-height:1;width:56px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:999px;transition:background .18s ease,transform .18s ease}
+#mNav button.on{color:var(--tx,#0f172a)!important}
+#mNav button.on .ic{background:color-mix(in srgb,var(--ac,#e0a800) 30%,transparent);transform:translateY(-1px)}
+#mNav button i{position:absolute;top:4px;left:calc(50% - 26px);background:#e11d48;color:#fff;font-style:normal;font-size:10px;min-width:16px;height:16px;line-height:16px;border-radius:8px;padding:0 4px}
+#mNav button i:empty{display:none}
+
+/* ---------- الشيتات اللي بتطلع من تحت ---------- */
+.mSheet{position:fixed;inset:0;z-index:2700;display:none}
+.mSheet.open{display:block}
+.mSheet .bd{position:absolute;inset:0;background:rgba(2,6,23,.5);opacity:0;transition:opacity .2s}
+.mSheet.show .bd{opacity:1}
+.mSheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow:auto;background:var(--s1,#fff);color:var(--tx,#0f172a);border-radius:24px 24px 0 0;padding:6px 16px calc(18px + var(--safe-b));transform:translateY(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;direction:rtl}
+.mSheet.show .pn{transform:none}
+.mSheet .grab{width:42px;height:5px;border-radius:3px;background:var(--ln,#cbd5e1);margin:6px auto 10px}
+.mSheet h3{margin:4px 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.mSheet .mrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 12px!important;border-radius:14px!important;background:var(--s2,#f8fafc)!important;color:var(--tx,#0f172a)!important;border:1px solid var(--ln,#e2e8f0)!important;margin:0 0 8px;font:inherit;font-size:15px;font-weight:700;text-align:right;box-shadow:none!important}
+.mSheet .mrow .ic{font-size:20px;width:28px;text-align:center}
+.mSheet .mrow small{display:block;font-weight:500;color:var(--mt,#64748b);font-size:12px;margin-top:2px}
+.mSheet .mrow .sw{margin-inline-start:auto;width:44px;height:26px;border-radius:13px;background:var(--ln,#cbd5e1);position:relative;flex:0 0 auto;transition:background .2s}
+.mSheet .mrow .sw::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mSheet .mrow.on .sw{background:var(--ac,#e0a800)}
+.mSheet .mrow.on .sw::after{right:21px}
+.mSheet .mfoot{font-size:12px;color:var(--mt,#64748b);text-align:center;margin-top:10px;line-height:1.7}
+.mSheet .sbtns{display:flex;gap:8px;position:sticky;bottom:calc(-18px - var(--safe-b));background:var(--s1,#fff);padding:10px 0 4px;margin-top:6px}
+.mSheet .sbtns button{flex:1;height:48px;border-radius:14px!important;font-weight:800}
+#thPop.inSheet{position:static!important;display:block!important;box-shadow:none!important;border:0!important;width:auto!important;padding:0!important;background:transparent!important}
+
+/* ---------- شريط التحديث ---------- */
+#mUpd{position:fixed;left:12px;right:12px;bottom:calc(var(--navh) + var(--safe-b) + 10px);z-index:2650;display:none;align-items:center;gap:10px;background:var(--br,#0f2a4a);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);font-weight:700;font-size:14px}
+#mUpd.open{display:flex}
+#mUpd button{margin-inline-start:auto;border-radius:999px!important;background:var(--ac,#e0a800)!important;color:var(--acx,#111)!important;border:0!important;font-weight:800;padding:8px 16px}
+body.mob #toast{bottom:calc(var(--navh) + var(--safe-b) + 14px)!important;max-width:calc(100% - 32px);text-align:center;z-index:2800}
+#mOff{position:fixed;top:calc(6px + var(--safe-t));left:50%;transform:translateX(-50%);z-index:2650;background:#b45309;color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px;display:none}
+body.offline #mOff{display:block}
+
+/* شاشات عريضة (تابلت): الكلام يفضل في النص */
+@media(min-width:900px){body.mob #list,body.mob #detail{max-width:900px;margin-inline:auto}}
