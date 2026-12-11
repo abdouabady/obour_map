@@ -47,6 +47,7 @@ const mS=sheet('mMore','المزيد');
 function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;const nc=typeof cmpSet!=='undefined'?cmpSet.size:0;
  const v=window.DATA_VERSION||'';const vt=v.replace(/^(\d{4})-(\d\d)-(\d\d)_?(\d\d)?(\d\d)?.*/,(m,y,mo,d,h,mi)=>`${d}/${mo}/${y}`+(h?` – ${h}:${mi}`:''));
  mS.querySelector('.body').innerHTML=`
+ ${typeof bestOpenTab==='function'?'<button type="button" class="mrow" data-m="best"><span class="ic">🏆</span><span>الأحسن في كل منطقة<small>أقل قسط وأقل مقدم وأقل سعر متر</small></span></button>':''}
  <button type="button" class="mrow" data-m="fav"><span class="ic">⭐</span><span>المفضلة<small>${nf?nf+' وحدة محفوظة':'دوس ☆ جنب أي شقة علشان تحفظها'}</small></span></button>
  <button type="button" class="mrow" data-m="cmp"><span class="ic">⚖️</span><span>المقارنة<small>${nc>=2?'اعرض مقارنة '+nc+' مشاريع':nc?'مشروع واحد في المقارنة – ضيف كمان واحد':'دوس «+ أضف للمقارنة» في صفحة أي مشروع'}</small></span></button>
  <button type="button" class="mrow" data-m="quote"><span class="ic">💰</span><span>عرض سعر جديد<small>حاسبة المقدم والأقساط ورسالة الواتساب</small></span></button>
@@ -57,14 +58,15 @@ function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;cons
  <button type="button" class="mrow" data-m="off"><span class="ic">⬇️</span><span>نزّل كل الصور للاستخدام من غير نت<small id="mOffTxt">مرة واحدة على الواي فاي</small></span></button>
  ${window.ATLAS_ENC?'<button type="button" class="mrow" data-m="lock"><span class="ic">🔐</span><span>اقفل الأطلس على الموبايل ده<small>هيطلب الرقم السري تاني – لو هتسلّم الموبايل لحد</small></span></button>':''}
  <button type="button" class="mrow" data-m="upd"><span class="ic">🔄</span><span>تحديث البيانات دلوقتي<small>آخر بيانات عندك: ${vt||'—'}</small></span></button>
- <div class="mfoot">أطلس المشاريع · ${esc((document.getElementById('qBroker')||{}).value||'')}<br>الأسعار تقديرية وبتتأكد مع المطور قبل التعاقد</div>`}
+ <div class="mfoot">${esc(window.APP_NAME||'أطلس المشاريع')} · ${esc((document.getElementById('qBroker')||{}).value||'')}<br>الأسعار تقديرية وبتتأكد مع المطور قبل التعاقد</div>`}
 mS.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;vib();
  if(k==='int'){const t=document.getElementById('bPresent');if(t)t.click();b.classList.toggle('on',typeof present!=='undefined'&&!present);toast(present?'البيانات الداخلية مستخبية ✓':'البيانات الداخلية ظاهرة – متورهاش للعميل');return}
  if(k==='off'){downloadAll(b);return}
  if(k==='lock'){if(!confirm('تقفل الأطلس؟ هتحتاج الرقم السري علشان تفتحه تاني'))return;try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('lock')}catch(e){}location.replace('index.html?lock=1');return}
  closeSheet(mS);
  setTimeout(()=>{
- if(k==='fav'){if(typeof favOpen==='function')favOpen()}
+ if(k==='fav'){if(typeof favTabOpen==='function')favTabOpen();else if(typeof favOpen==='function')favOpen()}
+ else if(k==='best'){bestOpenTab()}
  else if(k==='cmp'){if(cmpSet.size>=2)openCmp();else{goList();toast('افتح أي مشروع ودوس «+ أضف للمقارنة» (2 أو 3 مشاريع)')}}
  else if(k==='quote'){openQuote()}
  else if(k==='dev'){if(typeof landingOpen==='function'){landingOpen();setTimeout(()=>{const L=document.getElementById('landing');const b2=L&&L.querySelector('[data-st="dev"]');if(b2){b2.click()}},120)}}
@@ -79,12 +81,13 @@ function openTheme(){const p=document.getElementById('thPop');if(!p)return;p.cla
 thS.addEventListener('click',e=>e.stopPropagation());
 
 // ---------- 4) الشريط اللي تحت ----------
-const TABS=[['home','🏠','الرئيسية'],['list','🏘','المشاريع'],['map','🗺','الخريطة'],['quote','💰','عرض سعر'],['more','☰','المزيد']];
-const nav=H('nav',{id:'mNav'},TABS.map(([k,ic,t])=>`<button type="button" data-tab="${k}"><span class="ic">${ic}</span>${t}${k==='more'?'<i id="mMoreN"></i>':''}</button>`).join(''));
+const TABS=[['home','🏠','الرئيسية'],['list','🏘','المشاريع'],['map','🗺','الخريطة'],['fav','⭐','المفضلة'],['quote','💰','عرض سعر'],['more','☰','المزيد']];
+const favT=()=>document.getElementById('favTab');
+const nav=H('nav',{id:'mNav'},TABS.map(([k,ic,t])=>`<button type="button" data-tab="${k}"><span class="ic">${ic}</span>${t}${k==='more'?'<i id="mMoreN"></i>':k==='fav'?'<i id="mFavN"></i>':''}</button>`).join(''));
 document.body.appendChild(nav);
 function closeAll(keepLanding){openSheets().forEach(closeSheet);
  if(vis('qModal')){if((($('#qPrice').value||'').trim()||($('#qClient').value||'').trim())&&!confirm('تقفل عرض السعر؟ اللي كتبته هيضيع'))return false;$('#qModal').style.display='none';$('#qWa').classList.remove('open')}
- ['cmpModal','visModal','lb'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
+ ['cmpModal','visModal','lb','favTab'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
  if(B.classList.contains('mapOpen'))setMap(false);
  if(!keepLanding){const L=document.getElementById('landing');if(L)L.style.display='none'}
  return true}
@@ -93,11 +96,13 @@ nav.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)re
  if(k==='home'){if(!closeAll(true))return;if(typeof landingOpen==='function')landingOpen();const L=document.getElementById('landing');if(L)L.scrollTo({top:0,behavior:'smooth'})}
  else if(k==='list'){if(!closeAll())return;if(cur==='list'&&vis('detail')){$('#detail').style.display='none';sel=null;try{selDev=null}catch(e2){}refresh()}else if(cur==='list'){const l=$('#list');l.scrollTo({top:0,behavior:'smooth'})}}
  else if(k==='map'){if(cur==='map'){setMap(false);navSync();return}if(!closeAll())return;setMap(true)}
+ else if(k==='fav'){if(cur==='fav')return;if(!closeAll())return;if(typeof favTabOpen==='function')favTabOpen();else if(typeof favOpen==='function')favOpen()}
  else if(k==='quote'){if(cur==='quote')return;if(!closeAll())return;openQuote(sel||undefined)}
  else if(k==='more'){if(mS.classList.contains('open')){closeSheet(mS);return}moreDraw();openSheet(mS)}
  setTimeout(navSync,60)});
-function activeTab(){if(mS.classList.contains('open'))return 'more';if(vis('qModal'))return 'quote';if(B.classList.contains('mapOpen'))return 'map';if(vis('landing'))return 'home';return 'list'}
+function activeTab(){if(mS.classList.contains('open'))return 'more';if(vis('qModal'))return 'quote';if(vis('favTab'))return 'fav';if(B.classList.contains('mapOpen'))return 'map';if(vis('landing'))return 'home';return 'list'}
 function navSync(){const t=activeTab();nav.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ const fn=document.getElementById('mFavN');if(fn&&typeof favAll==='function'){const c=favAll().length;fn.textContent=c?String(c):''}
  const n=document.getElementById('mMoreN');if(n){const c=typeof cmpSet!=='undefined'?cmpSet.size:0;n.textContent=c?String(c):''}
  histSync()}
 window.mobNavSync=()=>navSync();
@@ -105,7 +110,7 @@ window.mobNavSync=()=>navSync();
 // ---------- 5) زرار الرجوع بتاع الأندرويد ----------
 // كل طبقة مفتوحة (شيت، صورة، عرض سعر، خريطة، صفحة مشروع، القايمة) = خطوة في الـ history، فزرار الرجوع بيقفل اللي فوق بس.
 function depth(){let d=0;if(!vis('landing'))d++;if(vis('detail'))d++;if(B.classList.contains('mapOpen'))d++;
- for(const id of ['qModal','cmpModal','visModal','lb'])if(vis(id))d++;d+=openSheets().length;return d}
+ for(const id of ['qModal','cmpModal','visModal','lb','favTab'])if(vis(id))d++;d+=openSheets().length;return d}
 let hd=0,ignorePop=0;
 function histSync(){if(ignorePop)return;const d=depth();
  if(d>hd){while(hd<d){hd++;history.pushState({m:hd},'')}}
@@ -114,7 +119,7 @@ function closeTop(){const sh=openSheets();if(sh.length){closeSheet(sh[sh.length-
  if(vis('lb')){$('#lb').style.display='none';return}
  const tp=document.getElementById('thPop');if(tp&&tp.style.display==='block'&&!tp.classList.contains('inSheet')){tp.style.display='none';return}
  if(vis('qModal')){if((($('#qPrice').value||'').trim()||($('#qClient').value||'').trim())&&!confirm('تقفل عرض السعر؟ اللي كتبته هيضيع'))return;$('#qModal').style.display='none';$('#qWa').classList.remove('open');return}
- for(const id of ['cmpModal','visModal'])if(vis(id)){$('#'+id).style.display='none';return}
+ for(const id of ['cmpModal','visModal','favTab'])if(vis(id)){$('#'+id).style.display='none';return}
  if(B.classList.contains('mapOpen')){setMap(false);return}
  if(vis('detail')){$('#detail').style.display='none';sel=null;try{selDev=null}catch(e){}refresh();return}
  if(!vis('landing')&&typeof landingOpen==='function'){landingOpen();return}}

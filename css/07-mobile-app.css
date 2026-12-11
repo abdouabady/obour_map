@@ -137,3 +137,15 @@ body.offline #mOff{display:block}
 
 /* شاشات عريضة (تابلت): الكلام يفضل في النص */
 @media(min-width:900px){body.mob #list,body.mob #detail{max-width:900px;margin-inline:auto}}
+
+/* ---------- قايمة 32-tabs-best بتتدمج في الشريط بتاع الأبلكيشن ---------- */
+body.mob #mnav{display:none!important}
+body.mob{padding-bottom:0!important}
+body.mob #favTab{z-index:2550!important;bottom:calc(var(--navh) + var(--safe-b))!important;padding-bottom:0!important;padding-top:var(--safe-t);background:var(--s0,#f6f4ef)!important}
+body.mob #favTab .ft-head{background:var(--br,#0f2a4a)!important;color:#fff;border:0!important;padding-top:calc(12px + var(--safe-t))!important}
+body.mob #favTab .ft-head h2{color:#fff}
+body.mob #favTab .ft-head [data-ftclose]{display:none}
+body.mob #favTab .ft-body{padding-bottom:24px!important}
+body.mob #landing{padding-bottom:0!important}
+#mNav button{font-size:10.5px}
+#mNav button .ic{width:48px}
