@@ -58,6 +58,8 @@ label input{width:auto;height:auto}
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
+// لو نسخة قديمة من الأبلكيشن فتحت الصفحة دي مكان لوحة الأدمن: نحدّث ونفتح اللوحة
+if(/admin\.html$/.test(location.pathname)){try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.unregister()}catch(e){}location.replace('admin.html?r='+Date.now());return}
 const qs=location.search.replace(/[?&]lock=1/,'').replace(/^&/,'?');
 const go=()=>location.replace('app.html'+(qs&&qs!=='?'?qs:''));
 if(!('serviceWorker' in navigator)||!window.crypto||!crypto.subtle){$('#msg').textContent='المتصفح ده مش بيدعم الأبلكيشن – افتحه من Chrome';$('#sp').remove();return}
