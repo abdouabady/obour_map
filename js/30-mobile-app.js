@@ -238,6 +238,46 @@ const _oq=window.openQuote;if(typeof _oq==='function'){openQuote=function(){cons
   if(r.favs==null){if(favAll().length)await push();return}
   if(JSON.stringify(r.favs)!==JSON.stringify(favAll())){pulling=true;try{favSave(r.favs)}finally{pulling=false}refreshUI()}}catch(e){}};
  window.addEventListener('online',()=>bouslaFavSync())})();
+// ---------- 🔑 المفتاح اتغير (بعد قفل حد)؟ نجيب الجديد من السيرفر لوحدنا ----------
+(function(){const A=window.BouslaAuth;if(!A||!A.on()||!window.crypto||!crypto.subtle)return;
+ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ async function chk(){if(!navigator.onLine)return;try{const key=await A.get('key');if(!key||!(await A.get('token')))return;
+  const C=await (await fetch('crypt.json?t='+Date.now(),{cache:'no-store'})).json();if(!C||!C.check)return;
+  try{const c=b64(C.check);const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:c.slice(0,12)},key,c.slice(12)));if(pt==='atlas-ok'){try{localStorage.setItem('bousla_salt',C.salt)}catch(e){}return}}catch(e){}
+  await A.del('key');try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('lock')}catch(e){}location.replace('index.html')}catch(e){}}
+ setTimeout(chk,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(chk,800)})})();
+// ---------- ⚠️ «السعر ده غلط» + سعر مقترح: بيوصل لصاحب الأبلكيشن في لوحة الأدمن ----------
+(function(){const A=window.BouslaAuth;const D=document.getElementById('detail');if(!A||!A.on()||!D)return;
+ const QK='bousla_rq';const fmtN=n=>Number(n).toLocaleString('en-US');
+ const deco=()=>D.querySelectorAll('.favb:not(.wide)').forEach(b=>{const n=b.nextElementSibling;if(n&&n.classList.contains('rpb'))return;
+  b.insertAdjacentHTML('afterend',`<button type="button" class="rpb" title="السعر ده غلط؟ ابعت السعر الصح" data-fv='${b.dataset.fv.replace(/'/g,'&#39;')}'>⚠️</button>`)});
+ let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(deco,150)}).observe(D,{childList:true,subtree:true});
+ const S=sheet('mRep','⚠️ السعر ده غلط؟');let cur=null;
+ S.querySelector('.body').innerHTML=`<div id="rpInfo" style="background:var(--bg2,#f1f5f9);border-radius:12px;padding:10px 12px;margin-bottom:12px;line-height:1.8"></div>
+  <label style="display:block;font-weight:700;margin-bottom:6px">السعر الصح (بالجنيه)</label>
+  <input id="rpP" inputmode="numeric" placeholder="مثلاً 2,650,000" style="width:100%;height:50px;border-radius:12px;border:1px solid var(--ln,#cbd5e1);padding:0 12px;font:inherit;font-size:18px;direction:ltr;text-align:left">
+  <div id="rpD" class="mfoot" style="text-align:right;margin:6px 0 10px;min-height:1.2em"></div>
+  <input id="rpN" maxlength="300" placeholder="عرفت منين؟ (مثلاً: شيت المطور 12/12) – اختياري" style="width:100%;height:48px;border-radius:12px;border:1px solid var(--ln,#cbd5e1);padding:0 12px;font:inherit">
+  <div class="sbtns"><button type="button" class="on" id="rpOk">ابعت</button></div>
+  <p class="mfoot" style="margin-top:8px">هيتراجع قبل ما يتعدل في الأبلكيشن عند الكل.</p>`;
+ const P=S.querySelector('#rpP'),Dd=S.querySelector('#rpD');
+ const val=()=>+String(P.value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9.]/g,'')||0;
+ P.oninput=()=>{const v=val();const st=P.selectionEnd===P.value.length;if(v)P.value=fmtN(v);if(st)P.setSelectionRange(P.value.length,P.value.length);
+  if(v&&cur&&cur.price){const d=Math.round((v/cur.price-1)*1000)/10;Dd.textContent=`${d>0?'أعلى':'أقل'} من اللي في الأبلكيشن بـ ${Math.abs(d)}%`+(cur.area?` · سعر المتر ${fmtN(Math.round(v/cur.area))}`:'')}else Dd.textContent=''};
+ async function flush(){let q=[];try{q=JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){}if(!q.length||!navigator.onLine)return;const tok=await A.get('token');if(!tok)return;
+  const left=[];for(const r of q){try{const x=await A.rpc('app_report',{p_token:tok,p_r:r},10000);if(!x||(!x.ok&&x.err!=='price'&&x.err!=='data'&&x.err!=='auth'))left.push(r)}catch(e){left.push(r)}}
+  try{localStorage.setItem(QK,JSON.stringify(left))}catch(e){}if(q.length>left.length&&!left.length)toast('بلاغ السعر اتبعت ✓')}
+ window.addEventListener('online',flush);setTimeout(flush,4000);
+ D.addEventListener('click',e=>{const b=e.target.closest('.rpb');if(!b)return;e.preventDefault();e.stopPropagation();try{cur=JSON.parse(b.dataset.fv)}catch(err){return}
+  const p=((typeof DB!=='undefined'?DB:window.DB)||{projects:[]}).projects.find(x=>x.id===cur.pid);cur.pname=p?p.name_ar:'';
+  S.querySelector('#rpInfo').innerHTML=`<b>${esc(cur.pname)}</b><br>${esc(cur.lbl||'وحدة')}${cur.code?` · كود <b style="direction:ltr;display:inline-block">${esc(cur.code)}</b>`:''}${cur.area?` · ${Math.round(cur.area)} م²`:''}<br>السعر في الأبلكيشن: <b>${fmtN(cur.price)}</b>`;
+  P.value='';S.querySelector('#rpN').value='';Dd.textContent='';openSheet(S);setTimeout(()=>P.focus(),250)},true);
+ S.querySelector('#rpOk').onclick=async()=>{const v=val();if(!v||v<1000){toast('اكتب السعر الصح بالجنيه');P.focus();return}
+  if(cur.price&&(v>cur.price*5||v<cur.price/5)&&!confirm('الرقم ده بعيد قوي عن السعر الحالي – متأكد؟'))return;
+  const r={pid:cur.pid,pname:cur.pname,lbl:cur.lbl||'',code:cur.code||'',area:cur.area||'',old_price:cur.price||'',new_price:v,note:S.querySelector('#rpN').value.trim()};
+  let q=[];try{q=JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){}q.push(r);try{localStorage.setItem(QK,JSON.stringify(q.slice(-30)))}catch(e){}
+  closeSheet(S);if(navigator.onLine){toast('بيتبعت…');await flush()}else toast('اتحفظ – هيتبعت أول ما النت يرجع')};
+})();
 // اختصارات الأيقونة (دوسة طويلة على أيقونة الأبلكيشن): ?go=quote / map / fav
 (function(){let go='';try{go=new URLSearchParams(location.search).get('go')||''}catch(e){}if(!go)return;
  setTimeout(()=>{const L=document.getElementById('landing');if(L)L.style.display='none';

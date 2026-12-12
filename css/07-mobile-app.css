@@ -150,3 +150,8 @@ body.mob #landing{padding-bottom:0!important}
 #mNav button{font-size:10.5px}
 #mNav button .ic{width:48px}
 
+
+/* زرار «السعر ده غلط» جنب نجمة المفضلة */
+.rpb{border:1px solid rgba(220,38,38,.35);background:#fff;border-radius:8px;padding:3px 6px;font-size:13px;line-height:1.2;cursor:pointer;margin-inline-end:4px;box-shadow:none;vertical-align:middle}
+.exsec .exc>.rpb{position:absolute;top:8px;left:46px;margin:0}
+.aptsec .apt-act .rpb{margin:0}

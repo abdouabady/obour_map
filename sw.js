@@ -1,5 +1,5 @@
 // ===== أطلس المشاريع – Service Worker (اتعمل أوتوماتيك من build-pwa.py – متعدلش هنا) =====
-const VERSION='20261212-0716-de1dff2e';
+const VERSION='20261212-0749-8f584e45';
 const ENC=true;               // البيانات والصور متشفرة على السيرفر، وبتتفك هنا على الموبايل بس
 const CORE='atlas-core-'+VERSION, DATA='atlas-data', IMG='atlas-img-v1', TILE='atlas-tiles-v1', FONT='atlas-font-v1';
 const PRECACHE=["index.html", "app.html", "manifest.webmanifest", "auth-lib.js", "css/01-base.css", "css/02-theme.css", "css/03-landing.css", "css/04-units.css", "css/05-quote.css", "css/06-polish.css", "css/07-mobile-app.css", "js/01-core.js", "js/02-map.js", "js/03-list.js", "js/04-project.js", "js/05-quote.js", "js/06-edit.js", "js/07-backup.js", "js/08-visibility.js", "js/09-quote-ref.js", "js/10-navigation.js", "js/11-developer.js", "js/12-edits-save.js", "js/13-type-editor.js", "js/14-theme-landing.js", "js/15-units.js", "js/16-layout-whatsapp.js", "js/17-resizer.js", "js/18-budget.js", "js/19-script.js", "js/20-gsearch.js", "js/21-compare.js", "js/22-price-editor.js", "js/23-views.js", "js/24-plan-unit.js", "js/25-legal.js", "js/26-favorites.js", "js/27-apartments.js", "js/28-masterplan-study.js", "js/29-fav-best.js", "js/30-fresh.js", "js/30-mobile-app.js", "js/31-media.js", "js/32-tabs-best.js", "js/99-boot.js", "lib/leaflet/images/layers-2x.png", "lib/leaflet/images/layers.png", "lib/leaflet/images/marker-icon-2x.png", "lib/leaflet/images/marker-icon.png", "lib/leaflet/images/marker-shadow.png", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js", "data/favorites.js", "data/map-layers.js", "data/projects.js", "icons/apple-touch-180.png", "icons/favicon-64.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "api.js"];
@@ -17,11 +17,11 @@ async function dropKey(){KEY=null;try{const db=await idb();db.transaction('k','r
 const TYPES={js:'application/javascript; charset=utf-8',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',json:'application/json'};
 async function dec(resp,url){if(!ENC||!resp||!resp.ok)return resp;const ext=(url.split('?')[0].split('.').pop()||'').toLowerCase();
  const key=await getKey();const isJs=ext==='js';
- const relock=()=>isJs?new Response('location.replace("index.html?lock=1")',{headers:{'Content-Type':TYPES.js}}):new Response('',{status:403});
+ const relock=()=>isJs?new Response('location.replace("index.html")',{headers:{'Content-Type':TYPES.js}}):new Response('',{status:403});
  if(!key)return relock();
  try{const b=await resp.arrayBuffer();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12));
   return new Response(pt,{headers:{'Content-Type':TYPES[ext]||'application/octet-stream'}})}
- catch(e){await dropKey();return relock()}}
+ catch(e){if(!isJs){try{(await caches.open(IMG)).delete(url)}catch(e2){}return new Response('',{status:403})}await dropKey();return relock()}}
 
 // البيانات: من النت الأول (علشان الأسعار تبقى آخر حاجة)، ولو مفيش نت من آخر نسخة محفوظة
 async function networkFirst(req,cacheName,timeoutMs){const c=await caches.open(cacheName);const key=req.url.split('?')[0];
