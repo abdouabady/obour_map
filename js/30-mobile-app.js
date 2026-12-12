@@ -44,6 +44,7 @@ setInterval(()=>{const n=(document.getElementById('vFn')||{}).textContent||'';co
 
 // شيت «المزيد»
 const mS=sheet('mMore','المزيد');
+function lockLbl(){try{const w=JSON.parse(localStorage.getItem('bousla_who')||'null');return w&&w.name?'تسجيل خروج ('+esc(w.name)+')':'اقفل الأطلس على الموبايل ده'}catch(e){return 'اقفل الأطلس على الموبايل ده'}}
 function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;const nc=typeof cmpSet!=='undefined'?cmpSet.size:0;
  const v=window.DATA_VERSION||'';const vt=v.replace(/^(\d{4})-(\d\d)-(\d\d)_?(\d\d)?(\d\d)?.*/,(m,y,mo,d,h,mi)=>`${d}/${mo}/${y}`+(h?` – ${h}:${mi}`:''));
  mS.querySelector('.body').innerHTML=`
@@ -55,13 +56,13 @@ function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;cons
  <button type="button" class="mrow${(typeof present!=='undefined'&&!present)?' on':''}" data-m="int"><span class="ic">🔒</span><span>البيانات الداخلية<small>العمولات والملاحظات – اقفلها قدام العميل</small></span><span class="sw"></span></button>
  <button type="button" class="mrow" data-m="theme"><span class="ic">🎨</span><span>الشكل والألوان<small>مودرن · داكن · كلاسيك</small></span></button>
  <button type="button" class="mrow" data-m="off"><span class="ic">⬇️</span><span>نزّل كل الصور للاستخدام من غير نت<small id="mOffTxt">مرة واحدة على الواي فاي</small></span></button>
- ${window.ATLAS_ENC?'<button type="button" class="mrow" data-m="lock"><span class="ic">🔐</span><span>اقفل الأطلس على الموبايل ده<small>هيطلب الرقم السري تاني – لو هتسلّم الموبايل لحد</small></span></button>':''}
+ ${window.ATLAS_ENC?'<button type="button" class="mrow" data-m="lock"><span class="ic">🔐</span><span>'+lockLbl()+'<small>هيطلب الرقم السري تاني – لو هتسلّم الموبايل لحد</small></span></button>':''}
  <button type="button" class="mrow" data-m="upd"><span class="ic">🔄</span><span>تحديث البيانات دلوقتي<small>آخر بيانات عندك: ${vt||'—'}</small></span></button>
  <div class="mfoot">${esc(window.APP_NAME||'أطلس المشاريع')} · ${esc((document.getElementById('qBroker')||{}).value||'')}<br>الأسعار تقديرية وبتتأكد مع المطور قبل التعاقد</div>`}
 mS.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;vib();
  if(k==='int'){const t=document.getElementById('bPresent');if(t)t.click();b.classList.toggle('on',typeof present!=='undefined'&&!present);toast(present?'البيانات الداخلية مستخبية ✓':'البيانات الداخلية ظاهرة – متورهاش للعميل');return}
  if(k==='off'){downloadAll(b);return}
- if(k==='lock'){if(!confirm('تقفل الأطلس؟ هتحتاج الرقم السري علشان تفتحه تاني'))return;try{navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage('lock')}catch(e){}location.replace('index.html?lock=1');return}
+ if(k==='lock'){if(!confirm('تسجّل خروج من الموبايل ده؟ هتحتاج الرقم السري علشان تدخل تاني'))return;(async()=>{if(window.BouslaAuth)await BouslaAuth.wipe();location.replace('index.html?lock=1')})();return}
  closeSheet(mS);
  setTimeout(()=>{
  if(k==='fav'){if(typeof favTabOpen==='function')favTabOpen();else if(typeof favOpen==='function')favOpen()}
@@ -194,6 +195,13 @@ async function downloadAll(btn){if(!navigator.onLine){toast('محتاج نت ل�
 // ---------- 11) لمسات صغيرة ----------
 // أول مرة: الأطلس يفتح على الرئيسية
 try{if(localStorage.getItem('atlas_landing')==='0')localStorage.setItem('atlas_landing','1')}catch(e){}
+// ---------- 👤 الحساب: كل مرة يفتح على نت بيتأكد إن الحساب شغال، ولو اتقفل بيقفل الأبلكيشن ----------
+(function(){const A=window.BouslaAuth;if(!A||!A.on())return;let last=0;
+ async function ping(){if(!navigator.onLine||Date.now()-last<5*60*1000)return;last=Date.now();
+  try{const tok=await A.get('token');if(!tok){location.replace('index.html?lock=1');return}
+   const r=await A.rpc('app_ping',{p_token:tok,p_info:await A.info()},10000);
+   if(r&&r.ok===false&&(r.err==='blocked'||r.err==='unknown')){await A.wipe(r.err==='blocked');location.replace('index.html?lock=1&blocked=1')}}catch(e){}}
+ setTimeout(ping,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});window.addEventListener('online',()=>{last=0;ping()})})();
 // اختصارات الأيقونة (دوسة طويلة على أيقونة الأبلكيشن): ?go=quote / map / fav
 (function(){let go='';try{go=new URLSearchParams(location.search).get('go')||''}catch(e){}if(!go)return;
  setTimeout(()=>{const L=document.getElementById('landing');if(L)L.style.display='none';

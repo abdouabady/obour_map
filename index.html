@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#0f2a4a">
 <meta name="robots" content="noindex, nofollow">
 <title>بوصلة</title>
+<script src="api.js"></script>
+<script src="auth-lib.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-180.png">
@@ -21,6 +23,7 @@ input{width:100%;height:54px;border-radius:16px;border:1px solid #243150;backgro
 input:focus{border-color:#e0a800}
 button{width:100%;height:54px;margin-top:12px;border:0;border-radius:16px;background:#e0a800;color:#111;font-size:17px;font-weight:800}
 button:disabled{opacity:.6}
+.note{color:#fcd34d;font-size:14px;margin:0 0 14px;line-height:1.7}
 .err{color:#fda4af;min-height:22px;margin-top:10px;font-size:14px}
 .sp{width:34px;height:34px;border:3px solid rgba(255,255,255,.2);border-top-color:#e0a800;border-radius:50%;animation:r 1s linear infinite;margin-top:22px}
 @keyframes r{to{transform:rotate(360deg)}}
@@ -35,11 +38,22 @@ label input{width:auto;height:auto}
  <p id="msg">بيحمّل…</p>
  <div class="sp" id="sp"></div>
  <form id="f" autocomplete="off">
-  <input id="pw" type="password" inputmode="text" placeholder="الرقم السري" autocomplete="current-password">
-  <label><input type="checkbox" id="show"> اظهر الرقم</label>
-  <button id="go" type="submit">افتح الأطلس</button>
+  <div id="acc" style="display:none">
+   <input id="nm" type="text" placeholder="اسمك" autocomplete="name" style="margin-bottom:10px">
+   <input id="ph" type="tel" inputmode="tel" placeholder="رقم موبايلك 01xxxxxxxxx" autocomplete="tel" style="margin-bottom:10px;direction:ltr">
+  </div>
+  <div id="pwbox"><input id="pw" type="password" inputmode="text" placeholder="الرقم السري" autocomplete="current-password">
+  <label><input type="checkbox" id="show"> اظهر الرقم</label></div>
+  <button id="go" type="submit">افتح</button>
   <div class="err" id="err"></div>
  </form>
+ <div id="wait" style="display:none;max-width:340px">
+  <div class="sp" style="margin:0 auto 16px"></div>
+  <p class="note" id="wmsg">طلبك اتبعت ✅<br>مستني الموافقة، وأول ما تتم الأبلكيشن هيفتح لوحده.</p>
+  <button type="button" id="wwa" style="background:#25d366;color:#fff">🟢 ابعت على واتساب إنك سجلت</button>
+  <button type="button" id="wchk" style="background:transparent;color:#e0a800;border:1px solid #e0a800">اتأكد دلوقتي</button>
+  <button type="button" id="wre" style="background:transparent;color:#93a3bd;font-size:14px;height:40px">غيّر الاسم أو الرقم</button>
+ </div>
 </div>
 <script>
 (async function(){
@@ -54,26 +68,58 @@ const delK=async()=>{const db=await idb();return new Promise(res=>{const t=db.tr
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function swReady(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
  if(navigator.serviceWorker.controller)return;await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,6000)})}
-if(/[?&]lock=1/.test(location.search))await delK().catch(()=>{});
+const A=window.BouslaAuth;
+if(/[?&]lock=1/.test(location.search)){if(A)await A.wipe();else await delK().catch(()=>{})}
 const have0=await getK().catch(()=>null);
-if(have0){if(navigator.serviceWorker.controller){go();return}$('#msg').textContent='بيفتح…';await swReady().catch(()=>{});go();return}
+const tok0=A&&A.on()?await A.get('token').catch(()=>null):'x';
+if(have0&&tok0){if(navigator.serviceWorker.controller){go();return}$('#msg').textContent='بيفتح…';await swReady().catch(()=>{});go();return}
 let C=null;
 try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);C=await (await fetch('crypt.json',{cache:'no-store',signal:ac.signal})).json()}catch(e){try{const c=await caches.match('crypt.json');if(c)C=await c.json()}catch(e2){}}
-if(/[?&]lock=1/.test(location.search))await delK();
-if(!C){ // نسخة من غير تشفير
- await swReady().catch(()=>{});go();return}
+if(!C){await swReady().catch(()=>{});go();return}
 try{const caches_=await caches.open('atlas-data');caches_.put('crypt.json',new Response(JSON.stringify(C)))}catch(e){}
-const have=await getK().catch(()=>null);
-if(have){$('#msg').textContent='بيفتح…';await swReady().catch(()=>{});go();return}
-$('#sp').remove();$('#msg').innerHTML='اكتب الرقم السري مرة واحدة بس<br>والموبايل هيفتكره بعد كده';$('#f').style.display='block';$('#pw').focus();
+const ACC=A&&A.on();
+$('#sp').remove();
+let BLK=false;try{BLK=localStorage.getItem('bousla_blocked')==='1'}catch(e){}
+if(BLK||/[?&]blocked=1/.test(location.search))$('#msg').outerHTML='<p class="note">الحساب ده اتقفل. تواصل مع صاحب الأبلكيشن لو محتاج ترجعه.</p>';
+else $('#msg').innerHTML=ACC?'سجّل اسمك ورقم موبايلك مرة واحدة بس<br>ودخولك هيتفعّل بعد الموافقة':'اكتب الرقم السري مرة واحدة بس<br>والموبايل هيفتكره بعد كده';
+if(ACC){$('#acc').style.display='block';$('#pwbox').style.display='none';$('#go').textContent='ابعت طلب الدخول';try{const w=JSON.parse(localStorage.getItem('bousla_who')||'null');if(w){$('#nm').value=w.n||'';$('#ph').value=w.p||''}}catch(e){}}
+// ---------- مستني موافقة الأدمن ----------
+let pollT=0;
+async function poll(){clearTimeout(pollT);const tok=await A.get('token');if(!tok){showForm();return}
+ try{const r=await A.rpc('app_ping',{p_token:tok,p_info:await A.info()},10000);
+  if(r&&r.ok&&r.key){const key=await imp(r.key);await putK(key);try{localStorage.removeItem('bousla_blocked');const w=JSON.parse(localStorage.getItem('bousla_who')||'{}');w.name=r.name;localStorage.setItem('bousla_who',JSON.stringify(w))}catch(e){}
+   $('#wmsg').innerHTML='✅ اتوافق عليك – بيفتح…';await swReady();go();return}
+  if(r&&r.err==='blocked'){await A.wipe(true);location.replace('index.html?blocked=1');return}
+  if(r&&r.err==='unknown'){await A.del('token');$('#wait').style.display='none';showForm('الطلب اترفض أو اتمسح – ابعت طلب جديد');return}}catch(e){}
+ pollT=setTimeout(poll,document.visibilityState==='visible'?5000:20000)}
+function showWait(){$('#f').style.display='none';$('#msg').style.display='none';$('#wait').style.display='block';
+ let who={};try{who=JSON.parse(localStorage.getItem('bousla_who')||'{}')}catch(e){}
+ const tel=String((window.BOUSLA_API&&BOUSLA_API.admin_tel)||'').replace(/\D/g,'').replace(/^0/,'20');
+ $('#wwa').style.display=tel?'':'none';
+ $('#wwa').onclick=()=>location.href='https://wa.me/'+tel+'?text='+encodeURIComponent(`أهلاً، أنا ${who.n||''} (${who.p||''})\nسجلت على أبلكيشن بوصلة ومستني موافقتك 🙏`);
+ $('#wchk').onclick=()=>{$('#wchk').textContent='بيتأكد…';poll().finally(()=>setTimeout(()=>$('#wchk').textContent='اتأكد دلوقتي',800))};
+ $('#wre').onclick=async()=>{await A.del('token');clearTimeout(pollT);$('#wait').style.display='none';$('#msg').style.display='';showForm()};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});poll()}
+function showForm(msg){$('#f').style.display='block';$('#go').disabled=false;$('#go').textContent=ACC?'ابعت طلب الدخول':'افتح';if(msg)$('#err').textContent=msg;(ACC&&!$('#nm').value?$('#nm'):ACC?$('#ph'):$('#pw')).focus()}
+if(ACC&&await A.get('token')&&!BLK)showWait();else showForm();
 $('#show').onchange=e=>$('#pw').type=e.target.checked?'text':'password';
-$('#f').onsubmit=async e=>{e.preventDefault();const pw=$('#pw').value;if(!pw)return;$('#go').disabled=true;$('#go').textContent='بيتأكد…';$('#err').textContent='';
+const imp=async raw=>{const key=await crypto.subtle.importKey('raw',b64(raw),{name:'AES-GCM'},false,['decrypt']);
+ const chk=b64(C.check);const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:chk.slice(0,12)},key,chk.slice(12)));if(pt!=='atlas-ok')throw new Error('key');return key};
+$('#f').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
+ if(ACC){const n=$('#nm').value.trim(),ph=$('#ph').value.trim();if(n.length<2||ph.replace(/\D/g,'').length<10){$('#err').textContent='اكتب اسمك ورقم موبايلك صح';return}
+  if(!navigator.onLine){$('#err').textContent='محتاج نت أول مرة بس';return}
+  $('#go').disabled=true;$('#go').textContent='بيبعت…';
+  try{const r=await A.rpc('app_request',{p_name:n,p_phone:ph,p_info:await A.info()});
+   if(!r||!r.ok){const m=r&&r.err;$('#err').textContent=m==='blocked'?'الرقم ده مقفول':m==='input'?'اكتب اسمك ورقم موبايلك صح':m==='busy'?'في طلبات كتير دلوقتي – جرّب كمان شوية':'حصلت مشكلة، جرّب تاني';$('#go').disabled=false;$('#go').textContent='ابعت طلب الدخول';return}
+   await A.put('token',r.token);try{localStorage.removeItem('bousla_blocked');localStorage.setItem('bousla_who',JSON.stringify({n,p:ph}))}catch(e){}
+   showWait()}catch(err){$('#err').textContent='مقدرتش أوصل للسيرفر، جرّب تاني';$('#go').disabled=false;$('#go').textContent='ابعت طلب الدخول'}
+  return}
+ const pw=$('#pw').value.trim();if(!pw)return;$('#go').disabled=true;$('#go').textContent='بيتأكد…';
  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(C.salt),iterations:C.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-  const chk=b64(C.check);const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:chk.slice(0,12)},key,chk.slice(12)));
-  if(pt!=='atlas-ok')throw 0;
+  const chk=b64(C.check);const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:chk.slice(0,12)},key,chk.slice(12)));if(pt!=='atlas-ok')throw 0;
   await putK(key);$('#go').textContent='بيفتح…';await swReady();go()}
- catch(err){$('#err').textContent='الرقم السري غلط';$('#go').disabled=false;$('#go').textContent='افتح الأطلس';$('#pw').select()}};
+ catch(err){$('#err').textContent='الرقم السري غلط';$('#go').disabled=false;$('#go').textContent='افتح';$('#pw').select()}};
 })();
 </script>
 </body>
