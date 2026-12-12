@@ -52,13 +52,14 @@ function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;cons
  <button type="button" class="mrow" data-m="fav"><span class="ic">⭐</span><span>المفضلة<small>${nf?nf+' وحدة محفوظة':'دوس ☆ جنب أي شقة علشان تحفظها'}</small></span></button>
  <button type="button" class="mrow" data-m="cmp"><span class="ic">⚖️</span><span>المقارنة<small>${nc>=2?'اعرض مقارنة '+nc+' مشاريع':nc?'مشروع واحد في المقارنة – ضيف كمان واحد':'دوس «+ أضف للمقارنة» في صفحة أي مشروع'}</small></span></button>
  <button type="button" class="mrow" data-m="dev"><span class="ic">🏢</span><span>المطورين<small>كل المطورين ومشاريعهم</small></span></button>
+ <button type="button" class="mrow" data-m="me"><span class="ic">👤</span><span>بياناتي في الرسايل<small>${esc(profLine()||'اسمك ورقمك اللي بيظهروا في عرض السعر والواتساب')}</small></span></button>
  <button type="button" class="mrow" data-m="vis"><span class="ic">👁</span><span>المشاريع على الخريطة<small>اختار اللي يظهر على الخريطة</small></span></button>
  <button type="button" class="mrow${(typeof present!=='undefined'&&!present)?' on':''}" data-m="int"><span class="ic">🔒</span><span>البيانات الداخلية<small>العمولات والملاحظات – اقفلها قدام العميل</small></span><span class="sw"></span></button>
  <button type="button" class="mrow" data-m="theme"><span class="ic">🎨</span><span>الشكل والألوان<small>مودرن · داكن · كلاسيك</small></span></button>
  <button type="button" class="mrow" data-m="off"><span class="ic">⬇️</span><span>نزّل كل الصور للاستخدام من غير نت<small id="mOffTxt">مرة واحدة على الواي فاي</small></span></button>
  ${window.ATLAS_ENC?'<button type="button" class="mrow" data-m="lock"><span class="ic">🔐</span><span>'+lockLbl()+'<small>هيطلب الرقم السري تاني – لو هتسلّم الموبايل لحد</small></span></button>':''}
  <button type="button" class="mrow" data-m="upd"><span class="ic">🔄</span><span>تحديث البيانات دلوقتي<small>آخر بيانات عندك: ${vt||'—'}</small></span></button>
- <div class="mfoot">${esc(window.APP_NAME||'أطلس المشاريع')} · ${esc((document.getElementById('qBroker')||{}).value||'')}<br>الأسعار تقديرية وبتتأكد مع المطور قبل التعاقد</div>`}
+ ${userCode()?`<div class="mfoot" style="margin-bottom:-4px">كود المستخدم بتاعك: <b style="direction:ltr;display:inline-block">#${userCode()}</b></div>`:''}<div class="mfoot">${esc(window.APP_NAME||'أطلس المشاريع')} · ${esc((document.getElementById('qBroker')||{}).value||'')}<br>الأسعار تقديرية وبتتأكد مع المطور قبل التعاقد</div>`}
 mS.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.m;vib();
  if(k==='int'){const t=document.getElementById('bPresent');if(t)t.click();b.classList.toggle('on',typeof present!=='undefined'&&!present);toast(present?'البيانات الداخلية مستخبية ✓':'البيانات الداخلية ظاهرة – متورهاش للعميل');return}
  if(k==='off'){downloadAll(b);return}
@@ -72,6 +73,7 @@ mS.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)retur
  else if(k==='dev'){if(typeof landingOpen==='function'){landingOpen();setTimeout(()=>{const L=document.getElementById('landing');const b2=L&&L.querySelector('[data-st="dev"]');if(b2){b2.click()}},120)}}
  else if(k==='vis'){const v=document.getElementById('bVis');if(v)v.click()}
  else if(k==='theme'){openTheme()}
+ else if(k==='me'){openMe()}
  else if(k==='upd'){checkUpdate(true)}
  navSync()},240)});
 
@@ -200,8 +202,42 @@ try{if(localStorage.getItem('atlas_landing')==='0')localStorage.setItem('atlas_l
  async function ping(){if(!navigator.onLine||Date.now()-last<5*60*1000)return;last=Date.now();
   try{const tok=await A.get('token');if(!tok){location.replace('index.html?lock=1');return}
    const r=await A.rpc('app_ping',{p_token:tok,p_info:await A.info()},10000);
-   if(r&&r.ok===false&&(r.err==='blocked'||r.err==='unknown')){await A.wipe(r.err==='blocked');location.replace('index.html?lock=1&blocked=1')}}catch(e){}}
+   if(r&&r.ok===false&&(r.err==='blocked'||r.err==='unknown')){await A.wipe(r.err==='blocked');location.replace('index.html?lock=1&blocked=1');return}
+   if(r&&r.ok){try{if(r.code)localStorage.setItem('bousla_code',String(r.code));const w=JSON.parse(localStorage.getItem('bousla_who')||'{}');w.name=r.name||w.name;w.phone=r.phone||w.p;localStorage.setItem('bousla_who',JSON.stringify(w))}catch(e){}
+    if(!localStorage.getItem('bousla_profile'))profApply();if(window.bouslaFavSync)bouslaFavSync()}}catch(e){}}
  setTimeout(ping,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});window.addEventListener('online',()=>{last=0;ping()})})();
+// ---------- 👤 بياناتي: اسم ورقم كل مستخدم بيظهروا في عرض السعر ورسايل الواتساب (مش صاحب الأطلس) ----------
+function profGet(){let p=null;try{p=JSON.parse(localStorage.getItem('bousla_profile')||'null')}catch(e){}
+ if(!p){let w={};try{w=JSON.parse(localStorage.getItem('bousla_who')||'{}')}catch(e){}p={name:w.name||w.n||'',phone:w.p||w.phone||'',company:''}}return p}
+function profLine(){const p=profGet();return [p.name,p.company,p.phone].filter(Boolean).join(' – ')}
+function userCode(){try{return localStorage.getItem('bousla_code')||''}catch(e){return ''}}
+function profApply(){const p=profGet();try{window.BROKER_NAME=p.name||'';window.BROKER_TEL=p.phone||''}catch(e){}
+ const b=document.getElementById('qBroker');if(b)b.value=profLine();
+ const y=document.querySelector('#landing .lnav .lby');if(y){y.dataset.tel='1';y.innerHTML=p.name?`${esc(p.name)}${p.phone?`<small class="lby2">${esc(p.phone)}</small>`:''}`:''}}
+const meS=sheet('mMe','👤 بياناتي في الرسايل');
+meS.querySelector('.body').innerHTML=`<p class="mfoot" style="text-align:right;margin:0 0 12px">الاسم والرقم دول بيتكتبوا في آخر عرض السعر ورسايل الواتساب اللي بتبعتها لعملائك.</p>
+ <input id="meN" placeholder="اسمك" style="width:100%;height:48px;border-radius:12px;border:1px solid var(--ln,#cbd5e1);padding:0 12px;margin-bottom:8px;font:inherit">
+ <input id="meP" type="tel" inputmode="tel" placeholder="رقم موبايلك" style="width:100%;height:48px;border-radius:12px;border:1px solid var(--ln,#cbd5e1);padding:0 12px;margin-bottom:8px;font:inherit;direction:ltr">
+ <input id="meC" placeholder="اسم شركتك (اختياري)" style="width:100%;height:48px;border-radius:12px;border:1px solid var(--ln,#cbd5e1);padding:0 12px;font:inherit">
+ <div class="sbtns"><button type="button" class="on" id="meOk">احفظ</button></div>`;
+function openMe(){const p=profGet();$('#meN').value=p.name||'';$('#meP').value=p.phone||'';$('#meC').value=p.company||'';openSheet(meS)}
+meS.querySelector('#meOk').onclick=()=>{const p={name:$('#meN').value.trim(),phone:$('#meP').value.trim(),company:$('#meC').value.trim()};try{localStorage.setItem('bousla_profile',JSON.stringify(p))}catch(e){}profApply();closeSheet(meS);toast('اتحفظ ✓')};
+profApply();
+(function(){const L=document.getElementById('landing');if(L)new MutationObserver(()=>{const y=L.querySelector('.lnav .lby');const p=profGet();if(y&&y.dataset.me!==p.name){y.dataset.me=p.name;profApply()}}).observe(L,{childList:true,subtree:true})})();
+const _oq=window.openQuote;if(typeof _oq==='function'){openQuote=function(){const r=_oq.apply(this,arguments);const b=document.getElementById('qBroker');if(b&&!b.value)b.value=profLine();return r}}
+
+// ---------- ⭐ المفضلة على السيرفر: بتتفتح مع المستخدم من أي موبايل ----------
+(function(){const A=window.BouslaAuth;if(!A||!A.on()||typeof favSave!=='function'||typeof favAll!=='function')return;
+ let pulling=false,pushT=0;const DIRTY='bousla_fav_dirty';
+ const refreshUI=()=>{try{if(typeof favBtnCount==='function')favBtnCount()}catch(e){}try{if(document.getElementById('favTab')&&vis('favTab')&&typeof favTabRender==='function')favTabRender()}catch(e){}try{if(vis('detail')&&typeof favDecorate==='function')favDecorate()}catch(e){}navSync()};
+ async function push(){clearTimeout(pushT);if(!navigator.onLine)return;try{const tok=await A.get('token');if(!tok)return;const r=await A.rpc('app_fav_set',{p_token:tok,p_favs:favAll()},10000);if(r&&r.ok)localStorage.removeItem(DIRTY)}catch(e){}}
+ const _fs=favSave;favSave=function(a){_fs(a);if(pulling)return;try{localStorage.setItem(DIRTY,'1')}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,1500)};
+ window.bouslaFavSync=async function(){if(!navigator.onLine)return;try{const tok=await A.get('token');if(!tok)return;
+  if(localStorage.getItem(DIRTY)==='1'){await push();return}
+  const r=await A.rpc('app_fav_get',{p_token:tok},10000);if(!r||!r.ok)return;
+  if(r.favs==null){if(favAll().length)await push();return}
+  if(JSON.stringify(r.favs)!==JSON.stringify(favAll())){pulling=true;try{favSave(r.favs)}finally{pulling=false}refreshUI()}}catch(e){}};
+ window.addEventListener('online',()=>bouslaFavSync())})();
 // اختصارات الأيقونة (دوسة طويلة على أيقونة الأبلكيشن): ?go=quote / map / fav
 (function(){let go='';try{go=new URLSearchParams(location.search).get('go')||''}catch(e){}if(!go)return;
  setTimeout(()=>{const L=document.getElementById('landing');if(L)L.style.display='none';
