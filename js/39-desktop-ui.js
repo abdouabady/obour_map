@@ -79,9 +79,10 @@ if(typeof openProject==='function'){const o=openProject;window.openProject=openP
 function unitMsg(p,a){const pl=(p.plans||[]).filter(x=>x.freq!=='cash')[0];const F=n=>Math.round(n).toLocaleString('en-US');
  const L=[`🏠 ${p.name_ar}${p.name_en?' – '+p.name_en:''}`,p.district?`📍 ${p.district}`:'',`🔑 ${a.lbl}${a.code?' · كود '+a.code:''}`,a.area?`📐 ${F(a.area)} م²${a.garden?' + جاردن '+a.garden:''}`:'',`💰 السعر: ${F(a.price)} جنيه${a.date?` (حسب المطور ${a.date})`:''}`,a.ppm?`📊 سعر المتر: ${F(a.ppm)}`:'',pl?`🗓 السداد: ${Math.round(pl.down*100)}% مقدم على ${pl.years} سنين`:'',p.delivery?`⏳ الاستلام: ${p.delivery}`:'',typeof devName==='function'&&p.developer?`🏗 ${devName(p.developer)}`:''];
  return L.filter(Boolean).join('\n')+'\n\nالأسعار قابلة للتغيير – بتتأكد مع المطور قبل التعاقد.'}
+window.bouslaUnitMsg=(p,a)=>unitMsg(p,a);
 if(typeof aptCard==='function'){const o=aptCard;aptCard=window.aptCard=function(p,a){let h=o(p,a);
  if(a.priceAfter&&a.priceAfter<a.price)h=h.replace('<small class="apt-af">بعد الخصم','<button type="button" class="apt-sw" title="بدّل السعر المعروض بين قبل وبعد الخصم">⇄ بعد الخصم</button><small class="apt-af">بعد الخصم');
- return h.replace('title="اعمل عرض سعر للشقة دي">💰 عرض سعر</button>','title="اعمل عرض سعر للشقة دي">💰 عرض سعر</button><button class="light apt-pdf" title="عرض سعر PDF للعميل للشقة دي">📄 PDF</button><button class="light apt-wa" title="ابعت بيانات الشقة على واتساب">📲 واتساب</button>')}}
+ return h.replace('title="اعمل عرض سعر للشقة دي">💰 عرض سعر</button>','title="اعمل عرض سعر للشقة دي">💰 عرض سعر</button><button class="light apt-pdf" title="عرض سعر PDF للعميل للشقة دي">📄 PDF</button><button class="light apt-wa" title="ابعت بيانات الشقة على واتساب">📲 واتساب</button>'+(a.src==='inv'&&a.price&&a.area?'<button class="light apt-alt" title="وحدات بديلة من مشاريع تانية">🔁 بدائل</button>':''))}}
 document.getElementById('detail').addEventListener('click',e=>{const sw=e.target.closest('.apt-sw');if(!sw)return;e.stopPropagation();const sp=sw.parentNode,b=sp.querySelector('b'),sm=sp.querySelector('.apt-af'),lb=sp.querySelector('small');if(!b||!sm)return;
  if(!sp.dataset.orig){sp.dataset.orig=b.textContent;sp.dataset.after=sm.textContent.replace(/^بعد الخصم\s*/,'');sp.dataset.lbl=lb?lb.textContent:''}
  const on=!sp.classList.contains('show-after');sp.classList.toggle('show-after',on);
