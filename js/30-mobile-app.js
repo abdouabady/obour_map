@@ -1,6 +1,7 @@
 // ===== أطلس المشاريع – طبقة أبلكيشن الموبايل (PWA) =====
 // بتتحمّل قبل 99-boot.js في نسخة الموبايل بس. بتعيد ترتيب الواجهة للموبايل وبتستخدم نفس دوال الأطلس من غير ما تغيّرها.
 (function(){
+if(window.BOUSLA_WIDE)return; // شاشة عريضة = شكل الويب (29-web-app.js)
 const B=document.body;B.classList.add('mob');
 const vis=id=>{const el=document.getElementById(id);return !!el&&getComputedStyle(el).display!=='none'};
 const H=(tag,attrs,html)=>{const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e};

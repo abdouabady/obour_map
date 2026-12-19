@@ -1,0 +1,13 @@
+/* 08-web.css — بوصلة 2.2: شكل الويب على الشاشات الكبيرة (لابتوب/كمبيوتر). مبيأثرش على الموبايل. */
+@media (min-width:1100px){
+ body:not(.mob) #detail .dbody{max-width:1360px;margin-inline:auto}
+ body:not(.mob) #detail .apt-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ body:not(.mob) #detail .apt-grp>h4{grid-column:1/-1;margin-bottom:0}
+ body:not(.mob) #detail .apt-grp .apt{margin:0}
+ body:not(.mob) #qModal .box{max-width:1360px}
+ body:not(.mob) #qModal .qlay{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+ body:not(.mob) #qModal .qside{position:sticky;top:10px}
+}
+@media (min-width:1600px){
+ body:not(.mob) #detail .apt-grp{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
