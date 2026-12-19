@@ -24,7 +24,7 @@ function aptList(p){const R=[];const M=aptAreaMap(p);
  const mk=o=>{o.br=aptBr(o.lbl)||aptBr(o.note)||aptGuess(M,o.area)||(secOf(o.ref||{},o.lbl)==='c'?'shop':'other');o.ppm=o.area&&o.price?o.price/o.area:null;return o};
  // 1) الوحدات المتاحة
  (p.inventory||[]).forEach((u,i)=>{if(!inSec(p,u,u.type))return;const pr=+u.price,ar=+u.area;if(!(pr>0))return;
-  const disc=numIn(String(u.note||'').match(/بعد (?:ال)?خصم[^:\d]*:?\s*([\d,]+)/)?.[1]||'','price');
+  const disc=(+u.price_after)||numIn(String(u.note||'').match(/بعد (?:ال)?خصم[^:\d]*:?\s*([\d,]+)/)?.[1]||'','price');
   const twin=R.find(r=>r.src==='inv'&&r.lbl===(u.type||'وحدة')&&r.area===(ar>0?ar:null)&&Math.abs(r.price-pr)<2&&(r.note||'')===(u.note||''));
   if(twin){twin.alts=twin.alts||[[twin.code,twin.floor,twin.phase]];twin.alts.push([u.code||'',u.floor||'',u.phase||'']);return}
   R.push(mk({k:'inv:'+i,src:'inv',inv:i,ref:u,lbl:u.type||'وحدة',code:u.code||'',floor:u.floor||'',view:u.view||'',garden:u.garden||'',phase:u.phase||'',area:ar>0?ar:null,price:pr,priceAfter:disc&&disc<pr?disc:null,note:u.note||'',date:u.date||'',dev:[]}))});
