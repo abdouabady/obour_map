@@ -40,7 +40,9 @@ function tilesFix(){try{const L=document.getElementById('landing');if(!L)return;
   const brand=L.querySelector('.lbrand');if(brand)brand.innerHTML='<b>🧭</b> بوصلة · الرئيسية';
   const lbl=L.querySelector('#lShow');if(lbl&&lbl.parentNode)lbl.parentNode.lastChild.textContent=' افتح بوصلة على الرئيسية كل مرة';
   const cp=L.querySelector('.lcopy .lcta');if(cp)cp.remove();
-  const hero=L.querySelector('.lhero'),cp2=L.querySelector('.lcopy');if(hero&&cp2&&!L.querySelector('.ltiles'))cp2.insertAdjacentHTML('afterend',tilesHtml());
+  const hero=L.querySelector('.lhero'),cp2=L.querySelector('.lcopy');if(hero&&cp2&&!L.querySelector('.ltiles'))cp2.insertAdjacentHTML('afterend',tilesHtml()+recHtml());
+  const ls=L.querySelector('#lShow');if(ls){const lb=ls.closest('label');if(lb)lb.style.display='none'}
+  L.querySelectorAll('[data-rec]').forEach(b=>b.onclick=e=>{e.stopPropagation();L.style.display='none';openProject(b.dataset.rec,true)});
   L.querySelectorAll('[data-tile]').forEach(b=>b.onclick=e=>{e.stopPropagation();tileGo(b.dataset.tile)})}catch(e){}}
 (function(){const L=document.getElementById('landing');if(!L)return;let t=0;new MutationObserver(()=>{if(L.querySelector('.ltiles')&&!L.querySelector('.lcta'))return;clearTimeout(t);t=setTimeout(tilesFix,20)}).observe(L,{childList:true,subtree:true});tilesFix()})();
 
@@ -54,7 +56,10 @@ function actBar(p){const D=document.getElementById('detail');if(!D||D.querySelec
   else if(k==='wa'){const w=D.querySelector('.scrsec [data-scr="wa"]');if(w)w.click();else toast('مفيش اسكربت للمشروع ده')}
   else if(k==='map'){if(typeof setMap==='function')setMap(true);setTimeout(()=>{try{map.invalidateSize();map.flyTo([p.location.lat,p.location.lng],16,{duration:.8})}catch(e){}},250)}
   else if(k==='cmp'){click('dCmp');setTimeout(()=>{const on=typeof cmpSet!=='undefined'&&cmpSet.has(p.id);b.textContent=on?'✓ في المقارنة':'+ قارن'},50)}}}
-if(typeof openProject==='function'){const o=openProject;window.openProject=openProject=function(id){const r=o.apply(this,arguments);try{if(!isMob()){const p=DB.projects.find(x=>x.id===id);if(p)actBar(p)}}catch(e){}return r}}
+function recAdd(id){try{let a=JSON.parse(localStorage.getItem('bousla_recent')||'[]');a=[id,...a.filter(x=>x!==id)].slice(0,5);localStorage.setItem('bousla_recent',JSON.stringify(a))}catch(e){}}
+function recHtml(){let a=[];try{a=JSON.parse(localStorage.getItem('bousla_recent')||'[]')}catch(e){}const P=a.map(id=>DB.projects.find(p=>p.id===id)).filter(Boolean);if(!P.length)return '';
+ return `<div class="lrecent"><span class="lrec-h">🕘 آخر اللي فتحته:</span>${P.map(p=>`<button type="button" class="lrec" data-rec="${esc(p.id)}">${esc(p.name_ar)}<small>${esc(typeof areaName==='function'?areaName(p.area):'')}</small></button>`).join('')}</div>`}
+if(typeof openProject==='function'){const o=openProject;window.openProject=openProject=function(id){const r=o.apply(this,arguments);try{recAdd(id);if(!isMob()){const p=DB.projects.find(x=>x.id===id);if(p)actBar(p)}}catch(e){}return r}}
 
 // ---------- 4) أزرار على كارت الوحدة: PDF + واتساب ----------
 function unitMsg(p,a){const pl=(p.plans||[]).filter(x=>x.freq!=='cash')[0];const F=n=>Math.round(n).toLocaleString('en-US');
@@ -67,5 +72,7 @@ document.getElementById('detail').addEventListener('click',e=>{const pd=e.target
  if(pd){const q=card.querySelector('.apt-q');if(q)q.click();setTimeout(()=>{if(window.bouslaClientPdf)bouslaClientPdf()},700);return}
  const a=(aptList(p)||[]).find(x=>x.k===card.dataset.ak);if(!a)return;window.open('https://wa.me/?text='+encodeURIComponent(unitMsg(p,a)),'_blank')},true);
 
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',header);else setTimeout(header,0);
+function startHome(){try{localStorage.setItem('atlas_landing','1')}catch(e){}if(location.hash)return;setTimeout(()=>{const L=document.getElementById('landing');if(L&&L.style.display!=='block'&&typeof landingOpen==='function')landingOpen()},400)}
+function boot(){header();startHome()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 })();

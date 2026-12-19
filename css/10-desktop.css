@@ -26,3 +26,8 @@ body.mob .pbar{display:none}
 /* كارت الوحدة */
 .apt-act{flex-wrap:wrap}.apt-act .apt-pdf,.apt-act .apt-wa{font-size:13px}
 body.mob #landing .ltile[data-tile=present],body.mob #landing .ltile[data-tile=vis],body.mob #landing .ltile[data-tile=theme],body.mob #landing .ltile[data-tile=map]{display:none}
+#landing .lrecent{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px;max-width:1100px}
+#landing .lrec-h{color:rgba(255,255,255,.85);font-size:14px;font-weight:700}
+#landing .lrec{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:baseline;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.92);color:#0f172a;font-weight:700;font-size:14px}
+#landing .lrec small{color:#64748b;font-weight:500;font-size:12px}
+#landing .lrec:hover{background:#fff}
