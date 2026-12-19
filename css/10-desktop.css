@@ -1,0 +1,28 @@
+/* v2.3.0 شكل الكمبيوتر: شريط فوق فاضي + ⋯ + الرئيسية بالأزرار + شريط المشروع الثابت */
+#bEdit{display:none!important}
+body:not(.mob) header .tools.dtools{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+body:not(.mob) header .tools.dtools>button,body:not(.mob) #bDots{white-space:nowrap}
+#dotsWrap{position:relative;display:inline-block}
+#bDots{font-size:18px;line-height:1;padding:7px 14px;font-weight:800}
+#dotsMenu{display:none;position:fixed;min-width:230px;background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:8px;z-index:4000}
+#dotsMenu.open{display:flex;flex-direction:column;gap:4px}
+#dotsMenu>button,#dotsMenu>label{display:block;width:100%;text-align:right;background:transparent!important;color:#0f172a!important;border:0!important;border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer;box-shadow:none!important}
+#dotsMenu>button:hover,#dotsMenu>label:hover{background:#f1f5f9!important}
+#dotsMenu>button.on{background:#fef3c7!important}
+/* الرئيسية: مربعات الأزرار جوه الواجهة */
+#landing .ltiles-w{width:100%;margin:14px 0 6px;position:relative;z-index:2}
+#landing .ltiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:1100px}
+#landing .ltile{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:700;font-size:15px;cursor:pointer;backdrop-filter:blur(6px);transition:background .12s,transform .12s}
+#landing .ltile i{font-style:normal;font-size:22px}
+#landing .ltile:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)}
+#landing .ltile[data-tile=quote],#landing .ltile[data-tile=map]{background:#e0a800;border-color:#e0a800;color:#111}
+@media(max-width:1000px){#landing .ltiles{grid-template-columns:repeat(3,1fr)}}
+body.mob #landing .ltiles{grid-template-columns:repeat(2,1fr)}
+/* شريط أزرار المشروع الثابت */
+.pbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.pbar-n{margin-inline-end:auto;font-size:16px}
+.pbar button{padding:7px 12px}
+body.mob .pbar{display:none}
+/* كارت الوحدة */
+.apt-act{flex-wrap:wrap}.apt-act .apt-pdf,.apt-act .apt-wa{font-size:13px}
+body.mob #landing .ltile[data-tile=present],body.mob #landing .ltile[data-tile=vis],body.mob #landing .ltile[data-tile=theme],body.mob #landing .ltile[data-tile=map]{display:none}
