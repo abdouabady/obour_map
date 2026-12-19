@@ -1,1 +1,1 @@
-window.BOUSLA_API={"url": "https://gspgnkmkagwdyybbumbj.supabase.co", "anon": "sb_publishable_5iBjeTYooWP-IodQsN5bQQ_69Qb1-b8", "admin_tel": "01099991976"};window.APP_BUILD="20261220-0121-1519104e";
+window.BOUSLA_API={"url": "https://gspgnkmkagwdyybbumbj.supabase.co", "anon": "sb_publishable_5iBjeTYooWP-IodQsN5bQQ_69Qb1-b8", "admin_tel": "01099991976"};window.APP_BUILD="20261220-0129-9feb0c31";

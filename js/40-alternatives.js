@@ -51,3 +51,12 @@ window.bouslaAlt=open;
  HTMLElement.prototype.focus=function(){if(coarse()&&/^(INPUT|TEXTAREA)$/.test(this.tagName)){const t=tapT,ok=t&&Date.now()-tapAt<800&&(t===this||(t.closest&&(t.closest('label')===this.closest('label')&&this.closest('label'))||t.closest&&t.closest('[data-focus-ok],.gs-btn,[aria-label*="بحث"]')));if(!ok)return}return orig.apply(this,arguments)};
 })();
 })();
+
+// ===== v2.7.1: مفيش «وحدات وهمية» =====
+// الكروت وعرض السعر والبدائل بيعرضوا الوحدات الحقيقية بس (اللي المطور بعتها بالسعر والمساحة).
+// الأمثلة (examples) وسطور الأنواع والتايبات مش بتتحول لوحدات في أي مشروع فيه وحدات حقيقية،
+// وأسعار الكاش/بعد الخصم من الأمثلة مش بتبقى كارت لوحدها أبدًا.
+(function(){if(typeof aptList!=='function')return;const o=aptList;
+ aptList=window.aptList=function(p){const R=o.apply(this,arguments)||[];const hasInv=R.some(a=>a.src==='inv');
+  if(hasInv)return R.filter(a=>a.src==='inv');
+  return R.filter(a=>!(a.src==='ex'&&/كاش|cash|بعد\s*(?:ال)?خصم|خصم\s*\d+/i.test(String((a.ref&&(a.ref.price+' '+a.ref.unit))||'')+' '+(a.lbl||'')))).map(a=>{if(!a._tagged){a._tagged=1;a.from=true;a.lbl='سعر بداية من رسالة المطور – '+(a.lbl||'')}return a})}})();
