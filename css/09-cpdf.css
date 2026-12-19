@@ -1,0 +1,34 @@
+/* v2.2.1: عرض سعر PDF للعميل + سجل التعديلات + ملخص الصبح */
+#cpdf{display:none}
+@media print{
+ body.cpdf-print>*:not(#cpdf){display:none!important}
+ body.cpdf-print #cpdf{display:block!important;position:static!important}
+ body.cpdf-print #cpdf,body.cpdf-print #cpdf *{visibility:visible!important}
+ body.cpdf-print{background:#fff!important;margin:0}
+ @page{size:A4;margin:0}
+}
+#cpdf{color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;direction:rtl}
+#cpdf *{box-sizing:border-box}
+.cp-pg{width:210mm;min-height:296mm;display:flex;flex-direction:column;background:#fff}
+.cp-hero{height:78mm;background:#0f766e center/cover no-repeat;position:relative}
+.cp-hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.05) 30%,rgba(15,23,42,.85))}
+.cp-ht{position:absolute;bottom:9mm;right:12mm;left:12mm;color:#fff;z-index:2}
+.cp-ht h1{margin:0;font-size:25pt}.cp-en{font-size:11pt;opacity:.85}.cp-loc{font-size:10pt;margin-top:2mm}
+.cp-brand{position:absolute;top:8mm;right:12mm;z-index:2;background:rgba(255,255,255,.92);border-radius:3mm;padding:2mm 4mm;font-weight:800;font-size:10pt}
+.cp-badge{position:absolute;top:8mm;left:12mm;z-index:2;background:#16a34a;color:#fff;border-radius:3mm;padding:2mm 4mm;font-weight:800;font-size:10pt}
+.cp-body{padding:8mm 12mm 0;flex:1;display:grid;grid-template-columns:1fr 78mm;gap:7mm}
+#cpdf h2{font-size:12.5pt;margin:0 0 3mm;color:#0f766e;border-bottom:.4mm solid #ccfbf1;padding-bottom:1.5mm}
+.cp-cl{margin:0 0 3mm;font-size:10.5pt}
+.cp-k{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin-bottom:6mm}
+.cp-k div{background:#f8fafc;border:.3mm solid #e2e8f0;border-radius:3mm;padding:2.5mm 3mm}.cp-k small{display:block;color:#64748b;font-size:8.5pt}.cp-k b{font-size:12pt}
+.cp-k .pr{grid-column:1/-1;background:#ecfdf5;border-color:#a7f3d0}.cp-k .pr b{font-size:20pt;color:#047857}
+#cpdf table{width:100%;border-collapse:collapse;font-size:10pt;margin-bottom:6mm}#cpdf th,#cpdf td{padding:2.2mm 2.5mm;border-bottom:.3mm solid #e2e8f0;text-align:right}#cpdf th{background:#f1f5f9;font-size:9pt;color:#475569}
+#cpdf td.n{font-weight:700;direction:ltr;text-align:right}
+#cpdf ul{margin:0;padding-inline-start:5mm;font-size:9.5pt;line-height:1.75}
+.cp-plan{border:.3mm solid #e2e8f0;border-radius:3mm;padding:2mm;text-align:center}.cp-plan img{width:100%;max-height:110mm;object-fit:contain}.cp-plan small{color:#64748b;font-size:8.5pt}
+.cp-note{font-size:8pt;color:#64748b;margin:0 12mm}
+.cp-foot{margin:5mm 12mm 7mm;padding:3.5mm 4mm;border-radius:3mm;background:#0f172a;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:10pt}
+.phist table{font-size:13px}.phist td{vertical-align:top}
+#mornBar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:5500;background:#0f172a;color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;font-size:14px}
+#mornBar button{background:#14b8a6;color:#fff;border:0;border-radius:9px;padding:5px 10px;cursor:pointer}#mornBar button[data-a=x]{background:transparent;padding:4px}
+body.mob #mornBar{bottom:78px}
