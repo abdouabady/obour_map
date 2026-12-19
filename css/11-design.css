@@ -79,3 +79,7 @@ body.mob #mornBar{width:calc(100vw - 24px);max-width:none;font-size:13px}body.mo
 .utypes .ut-p{font-weight:700;white-space:nowrap;direction:ltr;text-align:right}.utypes tr.ut-man td{color:var(--mt,#5B6C70)}
 .utypes .ut-ch{white-space:nowrap;padding:5px 10px;font-size:13px}
 body.mob .utypes td:nth-child(4),body.mob .utypes th:nth-child(4){display:none}
+#detail .dmeta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;position:relative;z-index:2}
+#detail .dm{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.95);color:#13232A;border-radius:9px;padding:6px 12px;box-shadow:0 1px 0 rgba(14,42,51,.08);max-width:100%}
+#detail .dm i{font-style:normal;font-size:16px}#detail .dm small{color:#5B6C70;font-size:12px}#detail .dm b{font-size:14px;font-weight:700}
+#detail .dm.dm-no{background:rgba(255,255,255,.75)}#detail .dm.dm-no b{color:#9a6b00;font-weight:500}

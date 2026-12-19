@@ -106,3 +106,10 @@ document.getElementById('detail').addEventListener('click',e=>{const b=e.target.
  let c=find();if(!c){const all=document.querySelector('#detail .aptsec [data-ag=""]')||document.querySelector('#detail .aptsec [data-ag]');if(all){all.click();c=find()}}
  if(c){c.scrollIntoView({block:'center'});const q=c.querySelector('.apt-q');if(q)setTimeout(()=>q.click(),250)}else toast('مش لاقي الوحدة دي في الكروت – افتح «الكل»')},true);
 })();
+
+// ---------- الاستلام والتشطيب: ظاهرين تحت اسم المشروع ----------
+(function(){
+function metaHtml(p){const del=p.delivery?String(p.delivery):'',fin=p.finishing?String(p.finishing):'';
+ return `<div class="dmeta"><span class="dm ${del?'':'dm-no'}"><i>⏳</i><small>الاستلام</small><b>${esc(del||'مش متسجل')}</b></span><span class="dm ${fin?'':'dm-no'}"><i>🎨</i><small>التشطيب</small><b>${esc(fin||'مش متسجل')}</b></span></div>`}
+if(typeof openProject==='function'){const o=openProject;window.openProject=openProject=function(id){const r=o.apply(this,arguments);try{const p=DB.projects.find(x=>x.id===id);const h=document.querySelector('#detail .dhead');if(p&&h&&!h.querySelector('.dmeta')){const en=h.querySelector('.en');(en||h.lastElementChild).insertAdjacentHTML('afterend',metaHtml(p))}}catch(e){}return r}}
+})();

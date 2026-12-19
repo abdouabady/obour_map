@@ -17,7 +17,7 @@ function build(){if(typeof qCalc==='function')qCalc();
  const cover=mainImg(p),planImg=u&&u.plan?u.plan:'';
  const k=[];if(q.area)k.push(['المساحة',q.area+' م²'+(u&&u.garden?` + جاردن ${u.garden}`:'')]);
  if(u&&u.type)k.push(['النوع',u.type.split('–')[0].trim()]);if(u&&u.code)k.push(['الكود',u.code]);
- if(q.area)k.push(['سعر المتر',F(r.net/q.area)]);if(p.delivery)k.push(['الاستلام',String(p.delivery).slice(0,40)]);
+ if(q.area)k.push(['سعر المتر',F(r.net/q.area)]);if(p.delivery)k.push(['الاستلام',String(p.delivery).replace(' (من كلام المطور)','').slice(0,40)]);if(p.finishing)k.push(['التشطيب',String(p.finishing).slice(0,40)]);
  if(q.maint)k.push(['الصيانة',Math.round(q.maint*100)+'%']);
  const rows=[];
  if(r.cash){rows.push(['كاش'+(q.disc?` (خصم ${Math.round(q.disc*100)}%)`:''),F(r.net),'مع التعاقد'])}
