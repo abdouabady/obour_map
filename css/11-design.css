@@ -71,3 +71,11 @@ body.mob #mornBar{width:calc(100vw - 24px);max-width:none;font-size:13px}body.mo
 .apt.rec-hl{outline:3px solid var(--ac,#E8B10A);outline-offset:2px;transition:outline-color .3s}#landing .lru .limg span{background:var(--ac,#E8B10A);color:#161616}
 #detail .apt-k button.apt-sw{cursor:pointer!important;display:inline-block!important;margin:3px 0!important;padding:2px 8px!important;border-radius:6px!important;border:1px solid #E8B10A!important;color:#7a5c00!important;background:#fff8e1!important;font:700 12px/1.6 inherit!important;box-shadow:none!important;width:auto!important;min-height:0!important}
 .apt-k span.show-after b{color:#0f766e}
+.utypes{border:1px solid var(--ln,#D3DCD7);border-radius:10px;margin:8px 0 14px;overflow:hidden;background:var(--s1,#fff)}
+.utypes .ut-h{padding:10px 14px;font-weight:700;background:var(--s2,#F5F7F5);border-bottom:1px solid var(--ln,#D3DCD7)}
+.utypes .ut-h small{font-weight:400;color:var(--mt,#5B6C70);margin-inline-start:6px}
+.utypes table{width:100%;border-collapse:collapse;font-size:14px}.utypes th,.utypes td{padding:8px 12px;border-bottom:1px solid var(--ln,#D3DCD7);text-align:right;vertical-align:middle}
+.utypes th{font-size:12px;color:var(--mt,#5B6C70);font-weight:500}.utypes tr:last-child td{border-bottom:0}
+.utypes .ut-p{font-weight:700;white-space:nowrap;direction:ltr;text-align:right}.utypes tr.ut-man td{color:var(--mt,#5B6C70)}
+.utypes .ut-ch{white-space:nowrap;padding:5px 10px;font-size:13px}
+body.mob .utypes td:nth-child(4),body.mob .utypes th:nth-child(4){display:none}

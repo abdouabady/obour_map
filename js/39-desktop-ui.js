@@ -95,3 +95,14 @@ function startHome(){try{localStorage.setItem('atlas_landing','1')}catch(e){}if(
 function boot(){header();startHome()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 })();
+
+// ---------- ملخص الأنواع (بيتبني من الوحدات الحقيقية) + «💰 أرخص وحدة» ----------
+(function(){
+function utHtml(p){const R=(p.units||[]).filter(u=>u.type);if(!R.some(u=>u.auto))return '';
+ return `<div class="utypes"><div class="ut-h">📊 ملخص الأنواع <small>من آخر أسعار الوحدات اللي المطور بعتها</small></div><div class="scroll"><table><tr><th>النوع</th><th>المساحة</th><th>السعر</th><th>آخر تحديث</th><th></th></tr>${R.map(u=>`<tr class="${u.auto?'':'ut-man'}"><td><b>${esc(u.type)}</b></td><td>${esc(u.area||'')}</td><td class="ut-p">${esc(u.price||'—')}</td><td class="muted">${esc(u.notes||'')}</td><td>${u.auto&&u.cheap?`<button type="button" class="light ut-ch" data-ca="${u.cheap.area}" data-cp="${Math.round(u.cheap.price)}" title="افتح عرض سعر على أرخص وحدة في النوع ده">💰 أرخص وحدة</button>`:''}</td></tr>`).join('')}</table></div></div>`}
+if(typeof aptHtml==='function'){const o=aptHtml;aptHtml=window.aptHtml=function(p){let h=o(p);if(!h)return h;const t=utHtml(p);if(!t)return h;const i=h.indexOf('</h3>');return i>0?h.slice(0,i+5)+t+h.slice(i+5):t+h}}
+document.getElementById('detail').addEventListener('click',e=>{const b=e.target.closest('.ut-ch');if(!b)return;e.stopPropagation();
+ const find=()=>[...document.querySelectorAll('#detail .apt')].find(c=>Math.abs((+c.dataset.aa||0)-(+b.dataset.ca))<0.6&&Math.abs((+c.dataset.ap||0)-(+b.dataset.cp))<3);
+ let c=find();if(!c){const all=document.querySelector('#detail .aptsec [data-ag=""]')||document.querySelector('#detail .aptsec [data-ag]');if(all){all.click();c=find()}}
+ if(c){c.scrollIntoView({block:'center'});const q=c.querySelector('.apt-q');if(q)setTimeout(()=>q.click(),250)}else toast('مش لاقي الوحدة دي في الكروت – افتح «الكل»')},true);
+})();
