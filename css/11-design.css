@@ -68,3 +68,4 @@ body.t-m:not(.t-dark) .sec>summary h3:before{background:var(--ac)}
 #landing .lcopy h1{line-height:1.32}
 body:not(.mob) #detail .dhead>#dBack,body:not(.mob) #detail .dhead>#dQuote,body:not(.mob) #detail .dhead>#dCmp{display:none}
 body.mob #mornBar{width:calc(100vw - 24px);max-width:none;font-size:13px}body.mob #mornBar span{flex:1}
+.apt.rec-hl{outline:3px solid var(--ac,#E8B10A);outline-offset:2px;transition:outline-color .3s}#landing .lru .limg span{background:var(--ac,#E8B10A);color:#161616}

@@ -40,11 +40,12 @@ function tilesFix(){try{const L=document.getElementById('landing');if(!L)return;
   const brand=L.querySelector('.lbrand');if(brand)brand.innerHTML='<b>🧭</b> بوصلة · الرئيسية';
   const lbl=L.querySelector('#lShow');if(lbl&&lbl.parentNode)lbl.parentNode.lastChild.textContent=' افتح بوصلة على الرئيسية كل مرة';
   const cp=L.querySelector('.lcopy .lcta');if(cp)cp.remove();
-  const hero=L.querySelector('.lhero'),cp2=L.querySelector('.lcopy');if(hero&&cp2&&!L.querySelector('.ltiles'))cp2.insertAdjacentHTML('afterend',tilesHtml()+recHtml());
+  const hero=L.querySelector('.lhero'),cp2=L.querySelector('.lcopy');if(hero&&cp2&&!L.querySelector('.ltiles'))cp2.insertAdjacentHTML('afterend',tilesHtml());
   const ls=L.querySelector('#lShow');if(ls){const lb=ls.closest('label');if(lb)lb.style.display='none'}
-  L.querySelectorAll('[data-rec]').forEach(b=>b.onclick=e=>{e.stopPropagation();L.style.display='none';openProject(b.dataset.rec,true)});
+  if(!L.querySelector('.lrecent2')){const rs=recSection();const fs=[...L.querySelectorAll('.lsec')].find(x=>{const h=x.querySelector('h2');return h&&/مشاريع مختارة/.test(h.textContent)});if(rs){if(fs)fs.remove();const h=L.querySelector('.lhero');if(h)h.insertAdjacentHTML('afterend',rs)}}
+  L.querySelectorAll('[data-ru]').forEach(b=>b.onclick=e=>{e.stopPropagation();recOpenUnit(b.dataset.ru)});
   L.querySelectorAll('[data-tile]').forEach(b=>b.onclick=e=>{e.stopPropagation();tileGo(b.dataset.tile)})}catch(e){}}
-(function(){const L=document.getElementById('landing');if(!L)return;let t=0;new MutationObserver(()=>{if(L.querySelector('.ltiles')&&!L.querySelector('.lcta'))return;clearTimeout(t);t=setTimeout(tilesFix,20)}).observe(L,{childList:true,subtree:true});tilesFix()})();
+(function(){const L=document.getElementById('landing');if(!L)return;let t=0;new MutationObserver(()=>{if(L.querySelector('.ltiles')&&!L.querySelector('.lcta')&&(L.querySelector('.lrecent2')||!recGet().length))return;clearTimeout(t);t=setTimeout(tilesFix,20)}).observe(L,{childList:true,subtree:true});tilesFix()})();
 
 // ---------- 3) شريط أزرار ثابت في صفحة المشروع ----------
 function actBar(p){const D=document.getElementById('detail');if(!D||D.querySelector('.pbar'))return;const h=D.querySelector('.dhead');if(!h)return;
@@ -56,9 +57,22 @@ function actBar(p){const D=document.getElementById('detail');if(!D||D.querySelec
   else if(k==='wa'){const w=D.querySelector('.scrsec [data-scr="wa"]');if(w)w.click();else toast('مفيش اسكربت للمشروع ده')}
   else if(k==='map'){if(typeof setMap==='function')setMap(true);setTimeout(()=>{try{map.invalidateSize();map.flyTo([p.location.lat,p.location.lng],16,{duration:.8})}catch(e){}},250)}
   else if(k==='cmp'){click('dCmp');setTimeout(()=>{const on=typeof cmpSet!=='undefined'&&cmpSet.has(p.id);b.textContent=on?'✓ في المقارنة':'+ قارن'},50)}}}
-function recAdd(id){try{let a=JSON.parse(localStorage.getItem('bousla_recent')||'[]');a=[id,...a.filter(x=>x!==id)].slice(0,5);localStorage.setItem('bousla_recent',JSON.stringify(a))}catch(e){}}
-function recHtml(){let a=[];try{a=JSON.parse(localStorage.getItem('bousla_recent')||'[]')}catch(e){}const P=a.map(id=>DB.projects.find(p=>p.id===id)).filter(Boolean);if(!P.length)return '';
- return `<div class="lrecent"><span class="lrec-h">🕘 آخر اللي فتحته:</span>${P.map(p=>`<button type="button" class="lrec" data-rec="${esc(p.id)}">${esc(p.name_ar)}<small>${esc(typeof areaName==='function'?areaName(p.area):'')}</small></button>`).join('')}</div>`}
+// ---------- «آخر حاجات فتحتها»: مشاريع ووحدات ----------
+const RK='bousla_recent2';
+function recGet(){try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return []}}
+function recPut(it){try{let a=recGet().filter(x=>!(x.t===it.t&&x.id===it.id));a.unshift(it);localStorage.setItem(RK,JSON.stringify(a.slice(0,10)))}catch(e){}}
+function recAdd(id){recPut({t:'p',id,ts:Date.now()})}
+function recUnit(p,a){recPut({t:'u',id:p.id+'|'+a.k,pid:p.id,k:a.k,lbl:a.lbl,area:a.area||0,price:Math.round(a.price||0),ts:Date.now()})}
+function cov(p){const im=(p.images||[]).find(i=>!/location\./.test(i.src)&&!String(i.src).startsWith('idb:'));return im?String(im.src).replace(/'/g,'%27'):''}
+function recSection(){const P=id=>DB.projects.find(p=>p.id===id);const L=recGet().map(x=>({...x,p:P(x.t==='p'?x.id:x.pid)})).filter(x=>x.p).slice(0,8);if(!L.length)return '';
+ const money=n=>n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,'')+' مليون':Math.round(n).toLocaleString('en-US');
+ return `<div class="lsec lrecent2"><h2>🕘 آخر اللي فتحته</h2><div class="lgrid">${L.map(x=>{const p=x.p;
+  if(x.t==='u'){let im='';try{const a=(aptList(p)||[]).find(z=>z.k===x.k);const i=a&&typeof aptImg==='function'?aptImg(p,a):null;if(i&&!String(i.src).startsWith('idb:'))im=String(i.src).replace(/'/g,'%27')}catch(e){}
+   return `<div class="lcard lru" data-ru="${esc(x.id)}"><div class="limg" style="background-image:url('${im||cov(p)}')"><span>🏠 وحدة</span></div><div class="lbody"><b>${esc(x.lbl||'وحدة')}${x.area?` · ${x.area} م²`:''}</b><small>${esc(p.name_ar)}</small><div class="lmeta">${x.price?`<span>${money(x.price)}</span>`:''}</div></div></div>`}
+  return `<div class="lcard" data-p="${esc(p.id)}"><div class="limg" style="background-image:url('${cov(p)}')"><span>${esc(typeof areaName==='function'?areaName(p.area):'')}</span></div><div class="lbody"><b>${esc(p.name_ar)}</b><small>${esc(typeof devName==='function'?devName(p.developer):'')}</small><div class="lmeta">${p.ppm&&p.ppm.min?`<span>${p.ppm.min.toLocaleString('en-US')}${p.ppm.max!==p.ppm.min?' – '+p.ppm.max.toLocaleString('en-US'):''} /م²</span>`:''}</div></div></div>`}).join('')}</div></div>`}
+function recOpenUnit(id){const it=recGet().find(x=>x.id===id);if(!it)return;const L=document.getElementById('landing');if(L)L.style.display='none';openProject(it.pid,true);
+ setTimeout(()=>{const c=document.querySelector(`#detail .apt[data-ak="${CSS.escape(it.k)}"]`);if(c){c.scrollIntoView({block:'center'});c.classList.add('rec-hl');setTimeout(()=>c.classList.remove('rec-hl'),2200)}else toast('الوحدة دي مبقتش في آخر الأسعار – شوف المشروع')},500)}
+document.getElementById('detail').addEventListener('click',e=>{const c=e.target.closest('.apt');if(!c||!c.dataset.ak)return;const p=DB.projects.find(x=>x.id===sel)||document.getElementById('detail')._upP;if(!p)return;try{const a=(aptList(p)||[]).find(z=>z.k===c.dataset.ak);if(a)recUnit(p,a)}catch(err){}},true);
 if(typeof openProject==='function'){const o=openProject;window.openProject=openProject=function(id){const r=o.apply(this,arguments);try{recAdd(id);if(!isMob()){const p=DB.projects.find(x=>x.id===id);if(p)actBar(p)}}catch(e){}return r}}
 
 // ---------- 4) أزرار على كارت الوحدة: PDF + واتساب ----------

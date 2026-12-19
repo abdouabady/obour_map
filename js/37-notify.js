@@ -4,7 +4,7 @@
 // «جديد» = من آخر مرة فتحت التنبيهات على الجهاز ده.
 (function(){
 const SEEN='bousla_nt_seen';
-const K={down:['📉','سعر نزل'],up:['📈','سعر طلع'],unit:['🏠','وحدة جديدة'],proj:['🆕','مشروع جديد'],offer:['🎁','عرض جديد'],ending:['⏳','عرض بيخلص'],info:['ℹ️','تحديث']};
+const K={down:['📉','سعر نزل'],up:['📈','سعر طلع'],unit:['🏠','وحدة جديدة'],proj:['🆕','مشروع جديد'],offer:['🎁','عرض جديد'],ending:['⏳','عرض بيخلص'],info:['ℹ️','تحديث'],fix:['🔧','اتصلح']};
 const pname=id=>{const p=(DB.projects||[]).find(x=>x.id===id);return p?p.name_ar:id};
 const fmtD=d=>typeof pdFmt==='function'?pdFmt(d):d;
 function live(){const out=[];const t0=new Date();t0.setHours(0,0,0,0);
@@ -19,7 +19,7 @@ function favIds(){try{return new Set((typeof favAll==='function'?favAll():[]).ma
 function render(){const box=document.getElementById('ntBody');if(!box)return;const s=seen();const fv=favIds();
  let L=all();if(F==='fav')L=L.filter(c=>fv.has(c.pid));else if(F)L=L.filter(c=>c.k===F||(F==='offer'&&c.k==='ending'));
  const cnt=k=>all().filter(c=>k==='fav'?fv.has(c.pid):(c.k===k||(k==='offer'&&c.k==='ending'))).length;
- const chips=[['','الكل',all().length],['down','📉 نزل',cnt('down')],['up','📈 طلع',cnt('up')],['unit','🏠 وحدات',cnt('unit')],['proj','🆕 مشاريع',cnt('proj')],['offer','🎁 عروض',cnt('offer')],['fav','⭐ المفضلة',cnt('fav')]].filter(c=>c[0]===''||c[2]);
+ const chips=[['','الكل',all().length],['down','📉 نزل',cnt('down')],['up','📈 طلع',cnt('up')],['unit','🏠 وحدات',cnt('unit')],['proj','🆕 مشاريع',cnt('proj')],['offer','🎁 عروض',cnt('offer')],['fix','🔧 اتصلح',cnt('fix')],['fav','⭐ المفضلة',cnt('fav')]].filter(c=>c[0]===''||c[2]);
  let lastG='';
  box.innerHTML=`<div class="nt-ch">${chips.map(c=>`<span class="${F===c[0]?'on':''}" data-nf="${c[0]}">${c[1]} <i>${c[2]}</i></span>`).join('')}</div>`+
   (L.length?L.slice(0,250).map(c=>{const g=c.live?'دلوقتي':('تحديث الداتا #'+(c.seq||'—')+(c.d?' · '+fmtD(c.d):''));const head=g!==lastG?`<div class="nt-g">${esc(g)}</div>`:'';lastG=g;

@@ -1,5 +1,5 @@
 {
-"data": "2026-12-20_0025",
+"data": "2026-12-20_0040",
 "files": {
 "assets/7-spot-mall/img-render.jpg": "d45bb8e8ff02edd9f675901c",
 "assets/aahd/img-masterplan-aerial.jpg": "f4ea2116376be88d790de8f5",
@@ -489,9 +489,9 @@
 "assets/zone-mall/zone-location.jpg": "98f7cc7cb34f83cfadae30c8",
 "data/favorites.js": "4bf4040ad98df816c950f344",
 "data/map-layers.js": "46f09ae38982d57aeb1a16ba",
-"data/projects.js": "4f55c7ab8fba8495988b8c4a"
+"data/projects.js": "69b8e6b7f5af54fa0e5f5bf6"
 },
-"h": "e61b785b44f8ffc9dbde689538f5655d80ce588d",
+"h": "c780fd0eb6b3fb336da8a9dd63441aca26733ffc",
 "kid": "3cef2189b573bca1",
-"version": "20261220-0015-e61b785b"
+"version": "20261220-0026-c780fd0e"
 }
