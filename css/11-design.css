@@ -1,0 +1,70 @@
+/* ===== v2.4: هوية بوصلة – «خريطة مساحة» =====
+   حبر بترولي غامق + أصفر علامات المساحة + ورق رمادي مخضر بارد
+   خط Alexandria (مصمم مصري) مدمج في الأبلكيشن – شغال من غير نت */
+@font-face{font-family:'Alexandria';src:url('../fonts/alexandria-arabic-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Alexandria';src:url('../fonts/alexandria-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+body.t-m:not(.t-dark){--s0:#EDF1EE;--s1:#FFFFFF;--s2:#F5F7F5;--tx:#13232A;--mt:#5B6C70;--ln:#D3DCD7;--br:#0E2A33;--br2:#17414C;--ac:#E8B10A;--acx:#161616;
+ --sh:0 1px 0 rgba(14,42,51,.06);--sh2:0 14px 34px rgba(14,42,51,.18);--r:10px}
+html,body,button,input,select,textarea{font-family:'Alexandria','Cairo',Tahoma,sans-serif}
+body{font-feature-settings:"tnum" 1;letter-spacing:0}
+:focus-visible{outline:2px solid var(--ac,#E8B10A);outline-offset:2px}
+
+/* ---------- الشريط اللي فوق: حبر، هادي، والأصفر للفعل الأساسي بس ---------- */
+body:not(.mob) #side header{background:var(--br);border-bottom:1px solid rgba(255,255,255,.08)}
+body:not(.mob) header h1{font-weight:700;letter-spacing:0}
+body:not(.mob) header .tools.dtools>button,body:not(.mob) #bDots{background:transparent!important;color:#E7EEEB!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:8px;box-shadow:none!important;font-weight:500}
+body:not(.mob) header .tools.dtools>button:hover,body:not(.mob) #bDots:hover{background:rgba(255,255,255,.08)!important}
+body:not(.mob) header .tools.dtools>#bQuote{background:var(--ac)!important;color:var(--acx)!important;border-color:var(--ac)!important;font-weight:700}
+body:not(.mob) header #bLanding{border-color:transparent!important}
+
+/* ---------- الرئيسية: لوحة مساحة ---------- */
+#landing{background:var(--s0)}
+#landing .lhero{position:relative;min-height:auto;padding:26px 5vw 30px;background-blend-mode:normal}
+#landing .lhero:before{content:'';position:absolute;inset:0;pointer-events:none;
+ background:
+  linear-gradient(rgba(14,42,51,.86),rgba(14,42,51,.93)),
+  transparent;}
+#landing .lhero:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.55;
+ background-image:linear-gradient(rgba(232,177,10,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(232,177,10,.16) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+ background-size:120px 120px,120px 120px,24px 24px,24px 24px}
+#landing .lhero>*{position:relative;z-index:1}
+#landing .lcopy h1{font-weight:800;font-size:clamp(34px,4.4vw,60px);line-height:1.12;letter-spacing:-.5px;margin:18px 0 10px}
+#landing .lcopy p{max-width:62ch;color:#C9D6D2;font-weight:400}
+#landing .lsearch{border-radius:12px!important;box-shadow:0 0 0 6px rgba(232,177,10,.18)}
+#landing .lsearch input{font-family:inherit}
+#landing .lsearch button{border-radius:9px!important}
+/* مربعات الأزرار: أدوات على اللوحة */
+#landing .ltiles{gap:8px}
+#landing .ltile{border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);backdrop-filter:none;font-weight:500;padding:13px 14px}
+#landing .ltile:hover{background:rgba(255,255,255,.12);transform:none}
+#landing .ltile[data-tile=quote],#landing .ltile[data-tile=map]{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:700}
+#landing .ltile i{font-size:20px}
+/* الأرقام: علامات على الخريطة مش كروت */
+body:not(.mob) #landing .lstats{gap:0;margin-top:22px;border-top:1px solid rgba(255,255,255,.16);padding-top:14px}
+body:not(.mob) #landing .lstats button{background:transparent!important;border:0!important;border-inline-start:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;backdrop-filter:none!important;padding:4px 18px!important;min-width:0!important}
+body:not(.mob) #landing .lstats button:first-child{border-inline-start:0!important;padding-inline-start:0!important}
+body:not(.mob) #landing .lstats button:hover{transform:none!important;background:rgba(255,255,255,.05)!important}
+body:not(.mob) #landing .lstats button b{font-size:22px!important;font-weight:700}
+#landing .lrec{border-radius:8px}
+#landing .lsec h2{font-weight:700}
+#landing .lcard{border-radius:10px;box-shadow:none;border:1px solid var(--ln)}
+
+/* ---------- الصفحات: كروت أهدى ---------- */
+body.t-m:not(.t-dark) .sec,body.t-m:not(.t-dark) .apt{box-shadow:none;border:1px solid var(--ln)}
+body.t-m:not(.t-dark) .sec>summary h3,body.t-m:not(.t-dark) .sec h3{font-weight:700}
+body.t-m:not(.t-dark) .sec>summary h3:before{background:var(--ac)}
+.pbar{background:rgba(255,255,255,.97);border-bottom:1px solid var(--ln);box-shadow:none}
+.pbar button.on{background:var(--ac)!important;color:var(--acx)!important;border-color:var(--ac)!important}
+.pbar-n{font-weight:700}
+#detail .dhead h2{font-weight:800;letter-spacing:-.3px}
+.apt-k b{font-weight:700}
+.apt-act button{border-radius:8px}
+.apt-act .apt-q{background:var(--ac)!important;color:var(--acx)!important;border-color:var(--ac)!important;font-weight:700}
+#dotsMenu{border-radius:10px;border:1px solid var(--ln);box-shadow:var(--sh2)}
+#mornBar{background:var(--br);border-radius:10px}
+#mornBar button{background:var(--ac);color:var(--acx)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#landing .lcopy h1{line-height:1.32}
+body:not(.mob) #detail .dhead>#dBack,body:not(.mob) #detail .dhead>#dQuote,body:not(.mob) #detail .dhead>#dCmp{display:none}
+body.mob #mornBar{width:calc(100vw - 24px);max-width:none;font-size:13px}body.mob #mornBar span{flex:1}
