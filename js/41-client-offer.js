@@ -87,6 +87,9 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  const ga=x.ga||0;const garage=!ga&&/شامل\s*(?:ال)?جراج/.test(note)?'شامل الجراج':'';const sub=ga&&net?net-ga:null;
  if(ga&&!x.listReal){list=null}if(ga&&list)disc=sel&&sel.disc!=null?sel.disc:x.d;
  const area=+a.area||(u&&+u.area)||0;
+ // الإجمالي اللي فوق محسوب على خصم واحد (خصم الوحدة) – لو فيه أنظمة بخصم تاني لازم العميل يعرف إن إجماليها مختلف
+ let dnote='';if(!sel&&disc!=null&&plans.length){const od=plans.filter(r=>Math.abs((r.disc||0)-disc)>1e-4);
+  if(od.length){const same=plans.length-od.length;dnote=`الإجمالي ده على ${same>1?'الأنظمة اللي':'النظام اللي'} خصمها ${PCT(disc)}. فيه أنظمة خصمها مختلف فإجماليها مختلف: `+od.map(r=>`${r.cash?'كاش':r.name} (خصم ${r.disc?PCT(r.disc):'0%'})`).join(' · ')}}
  const chips=[a.code&&('كود '+a.code),a.floor&&('الدور '+String(a.floor).replace(/^الدور\s*/,'')),a.view&&('فيو '+a.view),a.garden&&(+a.garden?'جاردن '+a.garden+' م²':''),a.phase&&String(a.phase)].filter(Boolean).map(clean).filter(Boolean);
  const del=clean(byCat(p.delivery,cat));let mt=clean(byCat(p.maintenance,cat));
  const mp=mt.match(/(\d+(?:\.\d+)?)\s*%/);if(mp&&net&&!(x.ga))mt=mt.replace(mp[0],`${mp[1]}% (${F(net*mp[1]/100)} جنيه)`);  // الجراج: المطور مش كاتب الصيانة على أنهي رقم – منحسبش مبلغ
@@ -96,7 +99,7 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  const ok=i=>i&&i.src&&!String(i.src).startsWith('idb:');
  const dev=typeof devName==='function'?devName(p.developer):'';
  return{p,a,u,proj:p.name_ar||'',en:p.name_en||'',dev,place:clean([typeof areaName==='function'?areaName(p.area):'',p.district].filter(Boolean).join(' – ')),
-  title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
+  title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,dnote,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
   plan:ok(plan)?plan:null,site:site&&ok(site.im)?site.im:null,hero:ok(hero)?hero:null,client:opt.client||'',
   who:{n:(typeof BROKER_NAME!=='undefined'&&BROKER_NAME)||'',t:(typeof BROKER_TEL!=='undefined'&&BROKER_TEL)||''}}}
 
@@ -112,6 +115,7 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
   <div class="co-price">${d.list?`<div class="ln"><small>${d.ga?'سعر الشقة قبل الخصم':'السعر قبل الخصم'}</small><s>${F(d.list)}</s></div><div class="ln dc"><small>الخصم</small><b>${PCT(d.disc)}</b></div>`:''}
    ${d.ga?`<div class="ln"><small>سعر الشقة بعد الخصم</small><b>${F(d.sub)}</b></div><div class="ln"><small>+ الجراج (من غير خصم)</small><b>${F(d.ga)}</b></div>`:''}
    <div class="net"><small>${d.ga?'الإجمالي شامل الجراج':d.list?'السعر بعد الخصم':'سعر الوحدة'}</small><b>${F(d.net)}</b><em>جنيه</em>${d.garage?`<i>${d.garage}</i>`:''}</div>
+   ${d.dnote?`<p class="co-dn">${E(d.dnote)}</p>`:''}
    ${d.ppm?`<div class="ln"><small>سعر المتر</small><b>${F(d.ppm)}</b></div>`:''}
    ${d.del?`<div class="ln"><small>الاستلام</small><b class="t">${E(d.del)}</b></div>`:''}
    ${d.fin?`<div class="ln"><small>التشطيب</small><b class="t">${E(d.fin)}</b></div>`:''}
@@ -125,32 +129,45 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
  <div class="co-ft"><span>${E(d.who.n||'')}</span>${d.who.t?`<span dir="ltr">${E(d.who.t)}</span>`:''}</div></div>`}
 
 // ---------- 5) النص (واتساب) ----------
-function text(d,o){const L=[`🏡 ${d.proj}${d.dev?' – '+d.dev:''}`];if(d.place)L.push(`📍 ${d.place}`);L.push('',`🔑 ${d.title}`);
- const ch=[d.area?fmt(d.area)+' م²':'',...d.chips].filter(Boolean);if(ch.length)L.push('▫️ '+ch.join(' · '));L.push('');
- if(d.ga){if(d.list)L.push(`💰 سعر الشقة قبل الخصم: ${F(d.list)} جنيه`,`🎯 الخصم: ${PCT(d.disc)}`);L.push(`🏠 سعر الشقة بعد الخصم: ${F(d.sub)} جنيه`,`🚗 + الجراج (من غير خصم): ${F(d.ga)} جنيه`,`✅ الإجمالي شامل الجراج: ${F(d.net)} جنيه`)}
- else if(d.list){L.push(`💰 السعر قبل الخصم: ${F(d.list)} جنيه`,`🎯 الخصم: ${PCT(d.disc)}`,`✅ السعر بعد الخصم: ${F(d.net)} جنيه${d.garage?' ('+d.garage+')':''}`)}
- else L.push(`💰 السعر: ${F(d.net)} جنيه${d.garage?' ('+d.garage+')':''}`);
- if(d.ppm)L.push(`📊 سعر المتر: ${F(d.ppm)} جنيه`);
+function text(d,o){const SEP='┈┈┈┈┈┈┈┈┈┈┈┈';const J=n=>F(n)+' جنيه';
+ const L=[`🏡 *${d.proj}*${d.dev?' – '+d.dev:''}`];if(d.place)L.push(`📍 ${d.place}`);
+ L.push('',`🔑 *${d.title}*`);const ch=[d.area?fmt(d.area)+' م²':'',...d.chips].filter(Boolean);if(ch.length)L.push(ch.join(' · '));
+ // السعر – كل رقم في سطر لوحده
+ L.push('',SEP,'💰 *السعر*');
+ if(d.list){L.push(`${d.ga?'سعر الشقة قبل الخصم':'قبل الخصم'}: ~${F(d.list)}~ جنيه`,`الخصم: ${PCT(d.disc)}`)}
+ if(d.ga){L.push(`سعر الشقة بعد الخصم: ${J(d.sub)}`,`الجراج: ${J(d.ga)} (من غير خصم)`,'',`✅ *الإجمالي شامل الجراج: ${J(d.net)}*`)}
+ else L.push('',`✅ *${d.list?'السعر بعد الخصم':'السعر'}: ${J(d.net)}*${d.garage?' ('+d.garage+')':''}`);
+ if(d.ppm)L.push(`سعر المتر: ${J(d.ppm)}`);
+ if(d.dnote)L.push('',`ℹ️ ${d.dnote}`);
+ // الأنظمة – كل نظام بلوك لوحده
  const rows=o.all?d.plans:d.plans.filter(r=>r.sel||!d.sel);
- if(rows.length){L.push('','🗓 أنظمة السداد:');rows.forEach(r=>{if(r.cash)L.push(`• كاش${r.disc?' (خصم '+PCT(r.disc)+')':''}: ${F(r.net)} جنيه`);
-  else L.push(`• ${r.name}${r.disc?' – خصم '+PCT(r.disc):''}`,`   الإجمالي ${F(r.net)} · المقدم ${F(r.down)}${(r.ex||[]).map(e=>` · ${PCT(e.pct)} بعد ${e.month} شهر ${F(e.amt)}`).join('')} · قسط ${r.per} ${F(r.inst)} × ${r.n} قسط (${r.months} شهر = ${DUR(r.months)})`)})}
- L.push('');if(d.del)L.push(`⏳ الاستلام: ${d.del}`);if(d.fin)L.push(`🧱 التشطيب: ${d.fin}`);if(d.mt)L.push(`🛠 الصيانة: ${d.mt}`);
- if(d.fac.length){L.push('','✨ مميزات المشروع:');d.fac.slice(0,8).forEach(h=>L.push('▪️ '+h))}
- if(d.who.n||d.who.t)L.push('','📲 '+[d.who.n,d.who.t].filter(Boolean).join(' · '));
+ if(rows.length){L.push('',SEP,'🗓 *أنظمة السداد*');let k=0;
+  rows.forEach(r=>{L.push('');
+   if(r.cash){L.push(`*كاش*${r.disc?' – خصم '+PCT(r.disc):''}`,`▪️ المطلوب: ${J(r.net)} دفعة واحدة`);return}
+   k++;L.push(`*${k}) ${r.name}*${r.disc?' – خصم '+PCT(r.disc):''}`,`▪️ المقدم: ${J(r.down)}`);
+   (r.ex||[]).forEach(e=>L.push(`▪️ ${PCT(e.pct)} بعد ${e.month} شهر: ${J(e.amt)}`));
+   L.push(`▪️ القسط: ${J(r.inst)} ${r.per}`,`▪️ عدد الأقساط: ${r.n} قسط (${DUR(r.months)})`,`▪️ الإجمالي: ${J(r.net)}`)})}
+ // التفاصيل
+ const inf=[d.del&&`⏳ الاستلام: ${d.del}`,d.fin&&`🧱 التشطيب: ${d.fin}`,d.mt&&`🛠 الصيانة: ${d.mt}`].filter(Boolean);
+ if(inf.length)L.push('',SEP,...inf);
+ if(d.fac.length){L.push('',SEP,'✨ *مميزات المشروع*');d.fac.slice(0,8).forEach(h=>L.push('▪️ '+h))}
+ if(d.who.n||d.who.t)L.push('',SEP,'📲 '+[d.who.n,d.who.t].filter(Boolean).join(' · '));
  return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
 
 // ---------- 6) الصورة (Canvas) ----------
 function loadImg(src){return new Promise(r=>{if(!src){r(null);return}const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
-async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Promise.all(['800 40px Alexandria','400 20px Alexandria','400 20px Cairo','700 20px Cairo'].map(f=>document.fonts.load(f).catch(()=>0)))}}catch(e){}
+async function toImage(d,o,mode){try{if(document.fonts&&document.fonts.load){await Promise.all(['800 40px Alexandria','400 20px Alexandria','400 20px Cairo','700 20px Cairo'].map(f=>document.fonts.load(f).catch(()=>0)))}}catch(e){}
  const W=1080,P=48,IN='#14213d',BR='#a8763e',ST='#f4f2ed',LN='#e6e1d6',GR='#1f7a4d',MU='#6b7280';
  const im1=await loadImg((d.plan||d.hero||{}).src),im2=o.mp&&d.site?await loadImg(d.site.src):null;
  const rows=(o.all?d.plans:d.plans.filter(r=>r.sel||!d.sel)).slice(0,10);
  const c=document.createElement('canvas'),x=c.getContext('2d');const FT=(s,w,f)=>`${w||400} ${s}px ${f||'Alexandria'}, Cairo, Tahoma, Arial`;
  // قياس الارتفاع
  const imgW=im2?(W-P*2-20)/2:W-P*2;const ih=im=>im?Math.min(im2?520:640,imgW*im.height/im.width):0;const IH=Math.max(ih(im1),ih(im2));
+ const wrap=(t,w,font)=>{x.font=font;const out=[];let cur='';String(t||'').split(' ').forEach(wd=>{const tt=cur?cur+' '+wd:wd;if(x.measureText(tt).width>w&&cur){out.push(cur);cur=wd}else cur=tt});if(cur)out.push(cur);return out};
+ const DNF=FT(19,400,'Cairo'),dnL=d.dnote?wrap(d.dnote,W-P*2-24,DNF):[];
  const priceLines=1+(d.list?2:0)+(d.ga?2:0)+(d.ppm?1:0);const infoLines=[d.del,d.fin,d.mt].filter(Boolean).length;
  const one=d.fac.some(h=>h.length>38);const facRows=one?Math.min(d.fac.length,10):Math.ceil(Math.min(d.fac.length,10)/2);
- const H=P+176+(d.client?44:0)+120+priceLines*58+60+(infoLines?infoLines*48+20:0)+(IH?IH+40:0)+(rows.length?80+rows.length*62:0)+(facRows?70+facRows*44:0)+110;
+ const H=P+176+(d.client?44:0)+120+priceLines*58+60+(dnL.length?dnL.length*30+26:0)+(infoLines?infoLines*48+20:0)+(IH?IH+40:0)+(rows.length?80+rows.length*62:0)+(facRows?70+facRows*44:0)+110;
  c.width=W;c.height=H;x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
  x.fillStyle='#fff';x.fillRect(0,0,W,H);
  // الهيدر
@@ -173,6 +190,7 @@ async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Pr
  if(d.list){box(d.ga?'سعر الشقة قبل الخصم':'السعر قبل الخصم',F(d.list),{c:MU,w:400,strike:true});box('الخصم',PCT(d.disc),{c:GR})}
  if(d.ga){box('سعر الشقة بعد الخصم',F(d.sub));box('+ الجراج (من غير خصم)',F(d.ga))}
  box(d.ga?'الإجمالي شامل الجراج':d.list?'السعر بعد الخصم'+(d.garage?' · '+d.garage:''):'سعر الوحدة'+(d.garage?' · '+d.garage:''),F(d.net)+' جنيه',{bg:IN,c:'#fff',s:38,w:800,h:76});
+ if(dnL.length){x.fillStyle='#fdf6ea';x.fillRect(P,y,W-P*2,dnL.length*30+16);x.fillStyle=BR;x.fillRect(W-P-5,y,5,dnL.length*30+16);x.fillStyle='#7a5a2e';x.font=DNF;dnL.forEach((l,i)=>x.fillText(l,W-P-18,y+30+i*30));y+=dnL.length*30+26}
  x.fillStyle='#e8d3b4';
  if(d.ppm)box('سعر المتر',F(d.ppm)+' جنيه');
  [['الاستلام',d.del],['التشطيب',d.fin],['الصيانة',d.mt]].filter(r=>r[1]).forEach(r=>{x.fillStyle=MU;x.font=FT(20,400,'Cairo');x.fillText(r[0],W-P,y+30);x.fillStyle=IN;x.font=FT(21,600,'Cairo');x.fillText(r[1],W-P-130,y+30,W-P*2-140);y+=48});
@@ -196,8 +214,26 @@ async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Pr
   const half=one?(W-P*2):(W-P*2)/2;d.fac.slice(0,10).forEach((h,i)=>{const col=one?0:i%2,ox=W-P-col*half;if(col===0&&i)y+=44;x.fillStyle=BR;x.beginPath();x.arc(ox-8,y-7,5,0,7);x.fill();x.fillStyle=IN;x.font=FT(19,400,'Cairo');x.fillText(h,ox-24,y,half-40)});y+=50}
  // الفوتر
  x.fillStyle=IN;x.fillRect(0,H-80,W,80);x.fillStyle='#fff';x.font=FT(26,700);x.textAlign='center';x.fillText([d.who.n,d.who.t].filter(Boolean).join('   ·   ')||(typeof APP_NAME!=='undefined'?APP_NAME:''),W/2,H-30);
- try{const u=c.toDataURL('image/jpeg',0.93);const l=document.createElement('a');l.href=u;l.download=(d.proj+' '+(d.a.code||d.area||'')).replace(/[\\/:*?"<>|]/g,'').trim()+'.jpg';document.body.appendChild(l);l.click();l.remove();toast('الصورة اتحفظت – ابعتها للعميل')}
- catch(e){toast('المتصفح منع حفظ الصورة – خد سكرين شوت أو اطبع PDF')}}
+ const name=(d.proj+' '+(d.a.code||d.area||'')).replace(/[\\/:*?"<>|]/g,'').trim();
+ try{const u=c.toDataURL('image/jpeg',0.93);
+  if(mode==='pdf'){const pdf=jpgToPdf(u,W,H);saveUrl('data:application/pdf;base64,'+pdf,name+'.pdf');toast('الـ PDF اتحفظ في التنزيلات – ابعته للعميل')}
+  else{saveUrl(u,name+'.jpg');toast('الصورة اتحفظت – ابعتها للعميل')}}
+ catch(e){toast(mode==='pdf'?'مقدرتش أعمل الـ PDF – جرّب «🖼 صورة»':'المتصفح منع حفظ الصورة – خد سكرين شوت')}}
+function saveUrl(u,fn){const l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove()}
+// PDF صفحة واحدة فيها صورة العرض (JPEG) – من غير أي مكتبة. بيرجع base64
+function jpgToPdf(dataUrl,w,h){const b64=dataUrl.split(',')[1],bin=atob(b64),img=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+ const PW=595.28,PH=+(PW*h/w).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let off=0;
+ const add=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);off+=b.length};const obj=(n,body)=>{offs[n]=off;add(n+' 0 obj\n');(Array.isArray(body)?body:[body]).forEach(add);add('\nendobj\n')};
+ add(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+ obj(3,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>`);
+ obj(4,[`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${img.length}>>\nstream\n`,img,'\nendstream']);
+ const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(5,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`);
+ const xr=off;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
+ const all=new Uint8Array(off);let p=0;parts.forEach(b=>{all.set(b,p);p+=b.length});let out='';for(let i=0;i<all.length;i+=0x8000)out+=String.fromCharCode.apply(null,all.subarray(i,i+0x8000));return btoa(out)}
+window.coJpgToPdf=jpgToPdf;
+// الموبايل (والأبلكيشن المتسطب): الطباعة مش شغالة هناك ← PDF ملف. الكمبيوتر: طباعة عادية (A4 وجودة أعلى)
+const PDF_FILE=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!!window.Capacitor}catch(e){return true}};
 
 // ---------- 7) الشاشة ----------
 let CUR=null;const OPT={mp:true,all:true};
@@ -205,7 +241,7 @@ function render(){const M=document.getElementById('coM');if(!M||!CUR)return;M.qu
 function coOpen(p,a,opt){CUR=coData(p,a,opt);let M=document.getElementById('coM');
  if(!M){M=document.createElement('div');M.id='coM';document.body.appendChild(M);
   M.addEventListener('click',e=>{const t=e.target;if(t===M||t.closest('[data-cox]')){M.style.display='none';document.body.classList.remove('co-open');return}
-   if(t.closest('[data-copdf]'))coPrint();if(t.closest('[data-coimg]'))toImage(CUR,OPT);
+   if(t.closest('[data-copdf]')){if(PDF_FILE())toImage(CUR,OPT,'pdf');else coPrint()}if(t.closest('[data-coimg]'))toImage(CUR,OPT);
    if(t.closest('[data-cocopy]')){const s=text(CUR,OPT);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('اتنسخ – الزقه في الواتساب')).catch(()=>prompt('انسخ الكلام ده:',s))}
    if(t.closest('[data-cowa]')){const ph=(M.querySelector('#coPh').value||'').replace(/\D/g,'');const n=ph?(ph.startsWith('0')?'2'+ph:ph):'';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text(CUR,OPT)),'_blank')}});
   M.addEventListener('change',e=>{const k=e.target.dataset.coopt;if(k){OPT[k]=e.target.checked;render()}})}
@@ -310,6 +346,7 @@ const st=document.createElement('style');st.textContent=`
 .aptsec .apt-g [data-ag] .agx{display:block;font-size:11.5px;font-weight:500;opacity:.8;white-space:nowrap}
 .apt-ga{display:block;color:#92400e;font-size:12px;margin-top:2px}
 #coPrint{display:none}
+.co-dn{margin:6px 0 4px;padding:8px 12px;background:#fdf6ea;border-inline-start:4px solid #a8763e;border-radius:8px;color:#7a5a2e;font-size:13px;line-height:1.7}
 @media (max-width:640px){.co-mid{grid-template-columns:1fr}.co-imgs.two{grid-template-columns:1fr}.co-hd{flex-direction:column}.co-who{text-align:right}.co-fac ul{columns:1}.co-plans{overflow-x:auto}.co-plans table{min-width:560px}}
 @media print{body.co-print>*:not(#coPrint){display:none!important}body.co-print #coPrint{display:block!important;position:static!important}body.co-print #coPrint,body.co-print #coPrint *{visibility:visible!important}body.co-print{background:#fff!important;margin:0}
  #coPrint .co-sheet{border-radius:0;width:210mm;font-size:12px}#coPrint .co-mid{grid-template-columns:72mm 1fr}#coPrint .co-imgs img{max-height:58mm}#coPrint .co-plans table{font-size:12px}#coPrint .co-plans td{padding:4px 7px}#coPrint .co-plans td small{display:inline;margin-inline-start:4px}#coPrint .co-unit{padding-top:10px}#coPrint .co-unit h2{font-size:18px;margin-bottom:6px}#coPrint .co-hd{padding:16px 22px 14px}#coPrint .co-hd h1{font-size:26px}#coPrint .co-price .ln{padding:5px 0}#coPrint .co-price .net{padding:9px 12px;margin:6px 0}#coPrint .co-price .net b{font-size:26px}#coPrint .co-fac li{font-size:12px;padding:2px 16px 2px 0}#coPrint .co-fac li:before{top:9px}#coPrint .co-mid{padding:10px 22px}#coPrint .co-plans,#coPrint .co-fac{padding:4px 22px 6px}#coPrint .co-ft{padding:9px;margin-top:6px}
