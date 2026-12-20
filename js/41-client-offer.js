@@ -7,6 +7,7 @@
 (function(){
 const $=s=>document.querySelector(s);
 const F=n=>isFinite(n)&&n?Math.round(n).toLocaleString('en-US'):'—';
+const DUR=m=>{m=Math.round(m||0);if(!m)return '';const y=Math.floor(m/12),r=m%12;const Y=y===1?'سنة':y===2?'سنتين':y>2&&y<11?y+' سنين':y?y+' سنة':'';const R=r===6&&y?'ونص':r?(r===1?'شهر':r===2?'شهرين':r+' شهور'):'';return y&&r&&r!==6?Y+' و'+R:[Y,R].filter(Boolean).join(' ')};
 const PCT=d=>'\u2066'+(+(d*100).toFixed(1))+'%\u2069';
 const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -62,7 +63,7 @@ function planName(x){if(x.freq==='cash'||(x.down>=0.999))return 'كاش';
 function rowOf(x,net,sel){const c=plCalc(Object.assign({},x,{discount:0}),net);
  if(c.cash)return{name:'كاش',disc:x.discount||0,net,cash:true,sel};
  const k=(x.freq&&x.freq!=='m'&&FREQ[x.freq])?FREQ[x.freq]:FREQ.m;
- return{name:planName(x),disc:x.discount||0,net,down:c.down,ex:(x.extra||[]).map(e=>({pct:e.pct,month:e.month,amt:net*e.pct})),inst:c.inst*k[0],per:k[1],n:Math.round((c.n||0)/k[0]),sel}}
+ return{name:planName(x),disc:x.discount||0,net,down:c.down,ex:(x.extra||[]).map(e=>({pct:e.pct,month:e.month,amt:net*e.pct})),inst:c.inst*k[0],per:k[1],n:Math.round((c.n||0)/k[0]),months:Math.round(c.n||0),sel}}
 function plansFor(p,a,u){let R=[];try{R=aptPlans(p,a)}catch(e){R=(p.plans||[]).map((x,i)=>({x,i}))}
  const ut=String(a.lbl||'')+' '+String((u&&u.note)||'');
  if(/فوري|RTM/i.test(ut))R=R.filter(o=>!/استلام خلال|خلال سنة/.test(o.x.label||''));else if(/استلام خلال|خلال 12|خلال سنة/.test(ut))R=R.filter(o=>!/فوري/.test(o.x.label||''));
@@ -115,7 +116,7 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
   <div class="co-imgs${o.mp&&d.site?' two':''}">${img(d.plan||d.hero,'main',d.plan?'مسقط الوحدة':'المشروع')}${o.mp&&d.site?img(d.site,'mp','الماستر بلان'):''}</div></section>
  ${rows.length?`<section class="co-plans"><h3>أنظمة السداد</h3><table><thead><tr><th>النظام</th><th>الخصم</th><th>الإجمالي</th><th>المقدم</th><th>القسط</th><th>عدد الأقساط</th></tr></thead><tbody>
   ${rows.map(r=>r.cash?`<tr class="${r.sel?'sel':''}"><td>كاش</td><td>${r.disc?PCT(r.disc):'—'}</td><td class="n">${F(r.net)}</td><td colspan="3" class="cs">دفعة واحدة مع التعاقد</td></tr>`
-   :`<tr class="${r.sel?'sel':''}"><td>${E(r.name)}${r.ex&&r.ex.length?`<small>${r.ex.map(e=>`${PCT(e.pct)} بعد ${e.month} شهر = ${F(e.amt)}`).join(' · ')}</small>`:''}</td><td>${r.disc?PCT(r.disc):'—'}</td><td class="n">${F(r.net)}</td><td class="n">${F(r.down)}</td><td class="n">${F(r.inst)} <small class="per">${E(r.per)}</small></td><td class="n">${r.n||'—'}</td></tr>`).join('')}
+   :`<tr class="${r.sel?'sel':''}"><td>${E(r.name)}${r.ex&&r.ex.length?`<small>${r.ex.map(e=>`${PCT(e.pct)} بعد ${e.month} شهر = ${F(e.amt)}`).join(' · ')}</small>`:''}</td><td>${r.disc?PCT(r.disc):'—'}</td><td class="n">${F(r.net)}</td><td class="n">${F(r.down)}</td><td class="n">${F(r.inst)} <small class="per">${E(r.per)}</small></td><td class="n">${r.n?`${r.n} قسط<small>${r.months?r.months+' شهر · '+DUR(r.months):''}</small>`:'—'}</td></tr>`).join('')}
  </tbody></table></section>`:''}
  ${d.fac.length?`<section class="co-fac"><h3>مميزات المشروع</h3><ul>${d.fac.map(h=>`<li>${E(h)}</li>`).join('')}</ul></section>`:''}
  <div class="co-ft"><span>${E(d.who.n||'')}</span>${d.who.t?`<span dir="ltr">${E(d.who.t)}</span>`:''}</div></div>`}
@@ -128,7 +129,7 @@ function text(d,o){const L=[`🏡 ${d.proj}${d.dev?' – '+d.dev:''}`];if(d.plac
  if(d.ppm)L.push(`📊 سعر المتر: ${F(d.ppm)} جنيه`);
  const rows=o.all?d.plans:d.plans.filter(r=>r.sel||!d.sel);
  if(rows.length){L.push('','🗓 أنظمة السداد:');rows.forEach(r=>{if(r.cash)L.push(`• كاش${r.disc?' (خصم '+PCT(r.disc)+')':''}: ${F(r.net)} جنيه`);
-  else L.push(`• ${r.name}${r.disc?' – خصم '+PCT(r.disc):''}`,`   الإجمالي ${F(r.net)} · المقدم ${F(r.down)}${(r.ex||[]).map(e=>` · ${PCT(e.pct)} بعد ${e.month} شهر ${F(e.amt)}`).join('')} · قسط ${r.per} ${F(r.inst)} × ${r.n}`)})}
+  else L.push(`• ${r.name}${r.disc?' – خصم '+PCT(r.disc):''}`,`   الإجمالي ${F(r.net)} · المقدم ${F(r.down)}${(r.ex||[]).map(e=>` · ${PCT(e.pct)} بعد ${e.month} شهر ${F(e.amt)}`).join('')} · قسط ${r.per} ${F(r.inst)} × ${r.n} قسط (${r.months} شهر = ${DUR(r.months)})`)})}
  L.push('');if(d.del)L.push(`⏳ الاستلام: ${d.del}`);if(d.fin)L.push(`🧱 التشطيب: ${d.fin}`);if(d.mt)L.push(`🛠 الصيانة: ${d.mt}`);
  if(d.fac.length){L.push('','✨ مميزات المشروع:');d.fac.slice(0,8).forEach(h=>L.push('▪️ '+h))}
  if(d.who.n||d.who.t)L.push('','📲 '+[d.who.n,d.who.t].filter(Boolean).join(' · '));
@@ -175,7 +176,7 @@ async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Pr
  if(IH){[[im1,W-P-imgW],[im2,P]].forEach(([im,ox])=>{if(!im)return;const h=ih(im),w=h*im.width/im.height;x.fillStyle=ST;x.fillRect(ox,y,imgW,IH);x.drawImage(im,ox+(imgW-w)/2,y+(IH-h)/2,w,h)});y+=IH+40}
  // الأنظمة
  if(rows.length){x.fillStyle=IN;x.font=FT(28,700);x.fillText('أنظمة السداد',W-P,y+30);x.fillStyle=BR;x.fillRect(W-P-170,y+44,170,4);y+=66;
-  const cols=[['النظام',W-P-12],['الخصم',W-P-372],['الإجمالي',W-P-478],['المقدم',W-P-640],['القسط',W-P-790],['الأقساط',P+90]];
+  const cols=[['النظام',W-P-12],['الخصم',W-P-372],['الإجمالي',W-P-478],['المقدم',W-P-640],['القسط',W-P-790],['الأقساط',P+120]];
   x.fillStyle=ST;x.fillRect(P,y,W-P*2,44);x.fillStyle=MU;x.font=FT(19,600,'Cairo');cols.forEach(cl=>x.fillText(cl[0],cl[1],y+29));y+=48;
   rows.forEach(r=>{x.fillStyle=r.sel?'#f6ecdd':'#fff';x.fillRect(P,y,W-P*2,58);x.fillStyle=LN;x.fillRect(P,y+57,W-P*2,1);
    if(r.sel){x.fillStyle=BR;x.fillRect(W-P-6,y,6,58)}
@@ -183,7 +184,7 @@ async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Pr
    if(r.ex&&r.ex.length){x.fillStyle=MU;x.font=FT(15,400,'Cairo');x.fillText(r.ex.map(e=>`${PCT(e.pct)} بعد ${e.month} شهر = ${F(e.amt)}`).join(' · '),cols[0][1],y+50,340)}
    x.font=FT(20,600);x.fillStyle=GR;x.fillText(r.disc?PCT(r.disc):'—',cols[1][1],y+36);x.fillStyle=IN;x.fillText(F(r.net),cols[2][1],y+36);
    if(r.cash){x.fillStyle=MU;x.font=FT(18,400,'Cairo');x.fillText('دفعة واحدة مع التعاقد',cols[3][1],y+36)}
-   else{x.fillText(F(r.down),cols[3][1],y+36);x.fillText(F(r.inst),cols[4][1],y+32);x.fillStyle=MU;x.font=FT(14,400,'Cairo');x.fillText(r.per,cols[4][1],y+52);x.fillStyle=IN;x.font=FT(20,600);x.fillText(String(r.n||'—'),cols[5][1],y+36)}
+   else{x.fillText(F(r.down),cols[3][1],y+36);x.fillText(F(r.inst),cols[4][1],y+32);x.fillStyle=MU;x.font=FT(14,400,'Cairo');x.fillText(r.per,cols[4][1],y+52);x.fillStyle=IN;x.font=FT(19,600);x.fillText(r.n?r.n+' قسط':'—',cols[5][1],y+30);if(r.months){x.fillStyle=MU;x.font=FT(14,400,'Cairo');x.fillText(r.months+' شهر · '+DUR(r.months),cols[5][1],y+50)}}
    y+=62});y+=20}
  // المميزات
  if(facRows){x.fillStyle=IN;x.font=FT(28,700);x.fillText('مميزات المشروع',W-P,y+30);x.fillStyle=BR;x.fillRect(W-P-190,y+44,190,4);y+=70;
@@ -231,7 +232,7 @@ function fromQuote(){if(typeof qCalc==='function')qCalc();const p=DB.projects.fi
  if(!a)a={src:'man',lbl:(($('#qType')&&$('#qType').value)||'وحدة').split(' – كود')[0],code:'',area:q.area||null,price:q.price,note:''};
  const pv=$('#qPlan')?$('#qPlan').value:'';const plan=pv!==''?(p.plans||[])[+pv]:null;
  const k=(q.freq&&FREQ[q.freq])||FREQ.m;const paid=($('#qFreq')&&$('#qFreq').dataset.paid)||'';const P2=paid&&FREQ[paid]?FREQ[paid]:k;
- const row=r.cash?{cash:true,name:'كاش',disc:q.planDisc!=null?q.planDisc:q.disc,net:r.net}:{name:planName({down:q.down,years:q.years,extra:q.extras}),disc:q.planDisc!=null?q.planDisc:q.disc,net:r.net,down:r.down,ex:(r.ex||[]).map(e=>({pct:e.pct,month:e.month,amt:e.amt})),inst:r.inst*(P2[0]/k[0]),per:P2[1],n:Math.round(r.n*k[0]/P2[0])};
+ const row=r.cash?{cash:true,name:'كاش',disc:q.planDisc!=null?q.planDisc:q.disc,net:r.net}:{name:planName({down:q.down,years:q.years,extra:q.extras}),disc:q.planDisc!=null?q.planDisc:q.disc,net:r.net,down:r.down,ex:(r.ex||[]).map(e=>({pct:e.pct,month:e.month,amt:e.amt})),inst:r.inst*(P2[0]/k[0]),per:P2[1],n:Math.round(r.n*k[0]/P2[0]),months:Math.round(r.n*k[0])};
  coOpen(p,a,{sel:{i:plan?+pv:null,row},client:($('#qClient')&&$('#qClient').value)||''})}
 function quoteBtns(){const bar=document.querySelector('#qModal .qbtns');if(!bar||document.getElementById('qCo'))return;
  const b=document.createElement('button');b.type='button';b.id='qCo';b.className='wa';b.textContent='🪪 عرض للعميل';b.title='PDF · صورة · رسالة واتساب للعميل';b.onclick=fromQuote;
