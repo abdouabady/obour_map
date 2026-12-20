@@ -1,5 +1,5 @@
 {
-"data": "2026-12-20_0115",
+"data": "2026-12-20_0300",
 "files": {
 "assets/7-spot-mall/img-render.jpg": "d45bb8e8ff02edd9f675901c",
 "assets/aahd/img-masterplan-aerial.jpg": "f4ea2116376be88d790de8f5",
@@ -263,9 +263,13 @@
 "assets/o-jade/img-plan-type-b-t01-222.jpg": "b356fae52455f7328165ab50",
 "assets/o-jade/img-site-b-buildings.jpg": "9ee0b9ea70e68166a6135a2c",
 "assets/okardia-gardens/img-masterplan-phase2.jpg": "f023e32e69794bc011b6a9c7",
+"assets/okardia-gardens/img-plan-2br-101-g39.jpg": "3e79522f9cff9accbcbf00f5",
+"assets/okardia-gardens/img-plan-a1-101-141.jpg": "f091f8682227a19dcf817c33",
 "assets/okardia-gardens/img-plan-a2-303-141.jpg": "07837ce41a315302c266201f",
 "assets/okardia-gardens/img-plan-b1-403-168.jpg": "959f59a2a342bdaf48756862",
 "assets/okardia-gardens/img-plan-b19-g04-99-garden33.jpg": "2a99f0935cc9dfdc99259b6b",
+"assets/okardia-gardens/img-plan-c1-501-129.jpg": "8a3e6623c1ab858573be5289",
+"assets/okardia-gardens/img-plan-c2-g01-147.jpg": "a56086451611340f811c306c",
 "assets/okardia-gardens/img-render-01.jpg": "bfac880a45856f395ebdaa4e",
 "assets/okardia-gardens/img-render-02.jpg": "48eb741f41a78491d556d81a",
 "assets/okardia-gardens/img-render-03.jpg": "39f9f288efa0569ede5b76f0",
@@ -489,9 +493,9 @@
 "assets/zone-mall/zone-location.jpg": "98f7cc7cb34f83cfadae30c8",
 "data/favorites.js": "4bf4040ad98df816c950f344",
 "data/map-layers.js": "46f09ae38982d57aeb1a16ba",
-"data/projects.js": "a3e29420328e311052edc85e"
+"data/projects.js": "821e86b0ee0982b67ad38161"
 },
-"h": "9feb0c31c3fda00223516d3cdf5f682b90e819dc",
+"h": "b5776f4a1f87b8bc718f8a9045ea9076da25db58",
 "kid": "3cef2189b573bca1",
-"version": "20261220-0129-9feb0c31"
+"version": "20261220-0236-b5776f4a"
 }
