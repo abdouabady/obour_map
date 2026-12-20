@@ -226,7 +226,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!
 if(typeof aptHtml==='function'){const o=aptHtml;aptHtml=window.aptHtml=function(p){const h=o.apply(this,arguments);if(!h)return h;const box=document.createElement('div');box.innerHTML=h;
  box.querySelectorAll('.apt[data-ak] .apt-act').forEach(ac=>{ac.querySelectorAll('.apt-pdf,.apt-wa,.apt-uc').forEach(b=>b.remove());if(ac.querySelector('.apt-co'))return;
   const b=document.createElement('button');b.type='button';b.className='light apt-co';b.dataset.co=ac.closest('.apt').dataset.ak;b.title='عرض للعميل: PDF · صورة · واتساب';b.textContent='🪪 للعميل';
-  const q=ac.querySelector('.apt-q');if(q&&q.nextSibling)ac.insertBefore(b,q.nextSibling);else ac.appendChild(b)});return box.innerHTML}}
+  const q=ac.querySelector('.apt-q');if(q&&q.nextSibling)ac.insertBefore(b,q.nextSibling);else ac.appendChild(b)});
+ // زراير الأنواع بقت هي الملخص: المساحة من–لـ + السعر يبدأ من (بعد الخصم لو معروف)
+ try{const L=aptList(p)||[];const M=v=>v>=1e6?(+(v/1e6).toFixed(2))+' مليون':F(v);
+  box.querySelectorAll('.apt-g [data-ag]').forEach(sp=>{const ag=sp.dataset.ag;const G=L.filter(a=>!ag||a.br===ag);if(!G.length||sp.querySelector('.agx'))return;
+   const ar=G.map(a=>+a.area).filter(Boolean),pr=G.map(a=>{const x=a.src==='inv'&&a.ref?upx(a.ref):null;return x&&x.net!=null?x.net:(a.priceAfter||a.price)}).filter(Boolean);
+   const mn=Math.min(...ar),mx=Math.max(...ar);const t=[ar.length?(mn===mx?fmt(mn):fmt(mn)+'–'+fmt(mx))+' م²':'',pr.length?'من '+M(Math.min(...pr)):''].filter(Boolean).join(' · ');
+   if(t)sp.insertAdjacentHTML('beforeend',`<small class="agx">${t}</small>`)})}catch(e){}
+ // كارت الوحدة: الجراج اللي برة الخصم يبان + «من» في عنوان كل نوع = أقل سعر بعد الخصم (زي زراير الأنواع)
+ try{const K={};(aptList(p)||[]).forEach(a=>K[a.k]=a);const netOf=a=>{const x=a&&a.src==='inv'&&a.ref?upx(a.ref):null;return x&&x.net!=null?x.net:(a.priceAfter||a.price)};
+  box.querySelectorAll('.apt[data-ak]').forEach(c=>{const a=K[c.dataset.ak];if(!a||!a.ref||!+a.ref.garage_add||c.querySelector('.apt-ga'))return;
+   const af=c.querySelector('.apt-af')||c.querySelector('.apt-k');if(af)af.insertAdjacentHTML('afterend',`<small class="apt-ga">شامل جراج ${F(+a.ref.garage_add)} (من غير خصم)</small>`)});
+  box.querySelectorAll('.apt-grp').forEach(g=>{const ns=[...g.querySelectorAll('.apt[data-ak]')].map(c=>netOf(K[c.dataset.ak])).filter(Boolean);const sm=g.querySelector('h4 small');
+   if(ns.length&&sm)sm.textContent=sm.textContent.replace(/من .*$/,'من '+F(Math.min(...ns)))})}catch(e){}
+ return box.innerHTML}}
 
 // من عرض السعر
 function fromQuote(){if(typeof qCalc==='function')qCalc();const p=DB.projects.find(x=>x.id===$('#qProj').value);if(!p){toast('اختار مشروع ووحدة الأول');return}
@@ -292,6 +305,10 @@ const st=document.createElement('style');st.textContent=`
 @media(max-width:600px){.aptsec .apt .apt-act{grid-template-columns:repeat(6,1fr)!important}
  .aptsec .apt .apt-act .apt-q,.aptsec .apt .apt-act .apt-co{grid-column:span 3}
  .aptsec .apt .apt-act .favb,.aptsec .apt .apt-act .rpb,.aptsec .apt .apt-act .apt-alt{grid-column:span 2}}
+.utypes{display:none!important}
+.aptsec .apt-g{display:flex;flex-wrap:wrap;gap:6px}.aptsec .apt-g [data-ag]{display:inline-block;line-height:1.35;padding:6px 12px!important;height:auto!important;border-radius:12px!important}
+.aptsec .apt-g [data-ag] .agx{display:block;font-size:11.5px;font-weight:500;opacity:.8;white-space:nowrap}
+.apt-ga{display:block;color:#92400e;font-size:12px;margin-top:2px}
 #coPrint{display:none}
 @media (max-width:640px){.co-mid{grid-template-columns:1fr}.co-imgs.two{grid-template-columns:1fr}.co-hd{flex-direction:column}.co-who{text-align:right}.co-fac ul{columns:1}.co-plans{overflow-x:auto}.co-plans table{min-width:560px}}
 @media print{body.co-print>*:not(#coPrint){display:none!important}body.co-print #coPrint{display:block!important;position:static!important}body.co-print #coPrint,body.co-print #coPrint *{visibility:visible!important}body.co-print{background:#fff!important;margin:0}
