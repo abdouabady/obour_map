@@ -81,7 +81,7 @@ async function swReady(){const sw=navigator.serviceWorker;
   await Promise.race([new Promise(res=>sw.addEventListener('controllerchange',res,{once:true})),wait(4000)]);if(sw.controller)return true;
   try{(reg.waiting||reg.installing||{postMessage(){}}).postMessage('skip')}catch(e){}await wait(1500)}
  return !!sw.controller}
-function swFail(){const m=document.getElementById('wmsg')||document.getElementById('msg');if(m){m.style.display='';m.innerHTML='⚠️ مقدرتش أجهّز الأبلكيشن – النت ضعيف أو اتقطع.<br>اتأكد من النت ودوس «جرّب تاني».'}
+function swFail(){try{window.BouslaAuth&&BouslaAuth.report('boot','شاشة الفتح: مقدرش يجهّز الأبلكيشن على الموبايل',{controller:!!navigator.serviceWorker.controller,online:navigator.onLine});BouslaAuth.flushErrors()}catch(e){}const m=document.getElementById('wmsg')||document.getElementById('msg');if(m){m.style.display='';m.innerHTML='⚠️ مقدرتش أجهّز الأبلكيشن – النت ضعيف أو اتقطع.<br>اتأكد من النت ودوس «جرّب تاني».'}
  let b=document.getElementById('swRetry');if(!b){b=document.createElement('button');b.id='swRetry';b.type='button';b.textContent='🔄 جرّب تاني';b.style.cssText='background:#e0a800;color:#111;margin-top:12px';b.onclick=()=>location.reload();(m&&m.parentNode||document.body).appendChild(b)}}
 const A=window.BouslaAuth;
 if(/[?&]lock=1/.test(location.search)){if(A)await A.wipe();else await delK().catch(()=>{})}
