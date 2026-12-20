@@ -74,7 +74,7 @@ async function load(fromLogin){let r;try{r=await A.rpc('admin_list',{p_pass:PASS
  if(!r.ok){sessionStorage.removeItem('bousla_admin');PASS='';loginScreen(fromLogin?'الباسورد غلط':'');return}
  sessionStorage.setItem('bousla_admin',PASS);USERS=r.users||[];$('#rf').style.display=$('#out').style.display='';
  try{const x=await A.rpc('admin_reports',{p_pass:PASS});if(x&&x.ok){REP=x.reports||[];REKEY=+x.need_rekey||0;ROT=x.key_rotated_at}}catch(e){}
- try{const x=await A.rpc('admin_errors',{p_pass:PASS});if(x&&x.ok){ERRS=x.groups||[];ERR24=+x.last24||0}}catch(e){}
+ try{const x=await A.rpc('admin_errors',{p_pass:PASS});if(x&&x.ok){ERRS=x.groups||[];ERR24=+x.last24||0;HEALTH=x.health||null}}catch(e){}
  try{const x=await A.rpc('admin_rollback_list',{p_pass:PASS});if(x&&x.ok)RBL=x.list||[]}catch(e){}
  try{const x=await A.rpc('admin_msgs',{p_pass:PASS});if(x&&x.ok){MSGS=x.msgs||[];PUSHU=new Set(x.push_users||[]);PREADY=!!x.push_ready;MSGOK=true}}catch(e){MSGOK=false}draw()}
 let REP=[],REKEY=0,ROT=null,SHOWDONE=false;
@@ -82,7 +82,10 @@ let MSGS=[],PUSHU=new Set(),PREADY=false,MSGOK=false,MSHOW=false;
 // ---------- ↩️ رجوع لنسخة قديمة ----------
 let RBL=[],RBC=null,RBOPEN=false,RBERR='';
 // ---------- 🩺 أعطال الأبلكيشن ----------
-let ERRS=[],ERR24=0,EOPEN=false;
+let ERRS=[],ERR24=0,EOPEN=false,HEALTH=null;
+function healthHtml(){const h=HEALTH;if(!h)return '';const sm=h.summary||{},pr=sm.problems||[];
+ return `<div class="card" style="padding:10px 14px;${h.ok?'':'border:2px solid #dc2626'}"><b>${h.ok?'✅':'⛔'} فحص الموقع بعد آخر نشر:</b> ${h.ok?'سليم':'فيه مشكلة'} <span class="muted">· نسخة ${esc(String(h.version||'').slice(0,13))} · ${ago(h.at)}${(sm.notes||[]).length?' · '+esc(sm.notes[0]):''}</span>
+ ${pr.length?`<ul style="margin:6px 0 0;padding-inline-start:18px;font-size:13px">${pr.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin:4px 0 0">لو النشرة دي بوّظت حاجة: «↩️ رجوع لنسخة قديمة» تحت، وابعت التفاصيل لـ Claude.</p>`:''}</div>`}
 const EK={boot:['🚫','شاشة الفتح علّقت'],relock:['🔑','الأبلكيشن طلب الدخول تاني'],precache:['📥','ملفات منزلتش'],js:['🐞','خطأ في الكود']};
 function errHtml(){if(!ERRS.length)return '';
  return `<details class="card" id="errC" ${EOPEN?'open':''} style="${ERR24?'border:2px solid #dc2626':''}"><summary style="cursor:pointer;font-weight:800;font-size:16px">🩺 أعطال الأبلكيشن ${ERR24?`<span class="chip no">${ERR24} آخر 24 ساعة</span>`:'<span class="muted" style="font-weight:400">– مفيش حاجة جديدة النهارده</span>'}</summary>
@@ -158,6 +161,7 @@ function repHtml(){if(!REP.length&&!REKEY)return '';const nw=REP.filter(r=>r.sta
 function draw(){const now=Date.now(),day=86400000;const act=USERS.filter(u=>u.active).length,d1=USERS.filter(u=>u.last_seen&&now-new Date(u.last_seen)<day).length;
  const pend=[];USERS.forEach(u=>(u.devices||[]).forEach(d=>{if(!d.approved)pend.push({u,d})}));window._pend=pend;const q=Q.trim();const L=USERS.filter(u=>!q||('#'+u.code+' '+u.name+' '+u.phone+' '+(u.note||'')+' '+(u.devices||[]).map(d=>d.model+' '+d.typed_name).join(' ')).includes(q));
  M.innerHTML=`<div class="stats"><div><b>${USERS.length}</b><small>مستخدم</small></div><div><b>${act}</b><small>شغال</small></div><div><b>${d1}</b><small>فتح آخر 24 ساعة</small></div></div>
+ ${healthHtml()}
  ${errHtml()}
  ${pendHtml()}
  ${repHtml()}

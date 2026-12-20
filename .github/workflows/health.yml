@@ -1,0 +1,37 @@
+# بيفحص الموقع الحقيقي لوحده بعد كل نشر، ولو فيه مشكلة بيبعت لعبده إشعار (عن طريق Supabase)
+name: فحص سلامة بعد النشر
+on:
+  workflow_run:
+    workflows: ["نشر الأطلس"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: health
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: لو فيه نشر أحدث – سيبه هو اللي يتفحص
+        id: newer
+        run: |
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$latest" != "$(git rev-parse HEAD)" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "فيه نشر أحدث ($latest) – هيتفحص لوحده"; fi
+      - name: كروم للفحص
+        if: steps.newer.outputs.skip != '1'
+        run: npm i --no-save --silent --prefix /tmp/pp puppeteer-core@23
+      - name: افحص الموقع
+        if: steps.newer.outputs.skip != '1'
+        env:
+          SITE: https://abdouabady.github.io/obour_map/
+          REPO_DIR: .
+          DEPLOY: ${{ github.event.workflow_run.conclusion || 'success' }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          PUPPETEER: /tmp/pp/node_modules/puppeteer-core
+        run: node ci/health.js

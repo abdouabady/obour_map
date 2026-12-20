@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: شيل ملفات الأبلكيشن من النشر
-        run: rm -rf app-android .atlas-build.json README.md
+        run: rm -rf app-android ci .atlas-build.json README.md
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
