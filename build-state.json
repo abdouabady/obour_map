@@ -1,5 +1,5 @@
 {
-"data": "2026-12-20_0300",
+"data": "2026-12-20_1430",
 "files": {
 "assets/7-spot-mall/img-render.jpg": "d45bb8e8ff02edd9f675901c",
 "assets/aahd/img-masterplan-aerial.jpg": "f4ea2116376be88d790de8f5",
@@ -472,6 +472,7 @@
 "assets/wanas-residence/img-plan-wr-w3-g05-85.jpg": "b63d68a786f010077443fde4",
 "assets/wanas-residence/img-plan-wr-w3-t01.jpg": "043eb3e17af10d9dcf5d8ca9",
 "assets/wanas-residence/img-plan-wr-w3-t02.jpg": "5fc9fe2a0315678d30506730",
+"assets/wanas-residence/img-plan-wr-w3-t03-130.jpg": "3fed1aa7b7426ddf397eb844",
 "assets/wanas-residence/img-plan-wr-w3-t04.jpg": "2528291e405006985b841f7d",
 "assets/wanas-residence/img-plan-wr-w3-t06.jpg": "79655cf76ba6fb58ae372f06",
 "assets/wanas-residence/img-plan-wr-w4-g02.jpg": "a3d8bb439b7a0f393be23e05",
@@ -493,9 +494,9 @@
 "assets/zone-mall/zone-location.jpg": "98f7cc7cb34f83cfadae30c8",
 "data/favorites.js": "4bf4040ad98df816c950f344",
 "data/map-layers.js": "46f09ae38982d57aeb1a16ba",
-"data/projects.js": "821e86b0ee0982b67ad38161"
+"data/projects.js": "fe11ea26d3937ac12b0a4304"
 },
-"h": "b5776f4a1f87b8bc718f8a9045ea9076da25db58",
+"h": "86dbde86e5c6444fda0d795032e5f9a2e1a478ee",
 "kid": "3cef2189b573bca1",
-"version": "20261220-0236-b5776f4a"
+"version": "20261220-1413-86dbde86"
 }
