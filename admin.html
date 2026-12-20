@@ -74,9 +74,22 @@ async function load(fromLogin){let r;try{r=await A.rpc('admin_list',{p_pass:PASS
  if(!r.ok){sessionStorage.removeItem('bousla_admin');PASS='';loginScreen(fromLogin?'الباسورد غلط':'');return}
  sessionStorage.setItem('bousla_admin',PASS);USERS=r.users||[];$('#rf').style.display=$('#out').style.display='';
  try{const x=await A.rpc('admin_reports',{p_pass:PASS});if(x&&x.ok){REP=x.reports||[];REKEY=+x.need_rekey||0;ROT=x.key_rotated_at}}catch(e){}
+ try{const x=await A.rpc('admin_rollback_list',{p_pass:PASS});if(x&&x.ok)RBL=x.list||[]}catch(e){}
  try{const x=await A.rpc('admin_msgs',{p_pass:PASS});if(x&&x.ok){MSGS=x.msgs||[];PUSHU=new Set(x.push_users||[]);PREADY=!!x.push_ready;MSGOK=true}}catch(e){MSGOK=false}draw()}
 let REP=[],REKEY=0,ROT=null,SHOWDONE=false;
 let MSGS=[],PUSHU=new Set(),PREADY=false,MSGOK=false,MSHOW=false;
+// ---------- ↩️ رجوع لنسخة قديمة ----------
+let RBL=[],RBC=null,RBOPEN=false,RBERR='';
+const REPO='abdouabady/obour_map';
+async function rbCommits(){try{const r=await fetch('https://api.github.com/repos/'+REPO+'/commits?sha=main&per_page=12',{cache:'no-store'});if(!r.ok)throw r.status;
+ RBC=(await r.json()).map(c=>({sha:c.sha,msg:(c.commit.message||'').split('\n')[0],at:c.commit.committer&&c.commit.committer.date}));RBERR=''}catch(e){RBERR='مقدرتش أجيب النسخ من GitHub – جرّب كمان شوية'}draw()}
+function rbHtml(){const p=RBL.find(r=>r.status==='pending');const last=RBL[0];
+ const st=p?`<div class="dev" style="background:#fffbeb;border-radius:12px;padding:10px">⏳ <b>مستني التنفيذ:</b> رجوع لـ <code>${esc(p.sha.slice(0,7))}</code> ${esc(p.msg||'')}<br><span class="muted">بيتنفّذ خلال 5–15 دقيقة (GitHub بيشيّك كل 5 دقايق)، وبعدها الموبايلات بتاخد النسخة دي أول ما تفتح.</span><div class="row" style="margin-top:6px"><button data-rbx="${p.id}" style="font-size:12px;padding:4px 10px">إلغاء الطلب</button></div></div>`
+  :last&&last.done_at&&Date.now()-new Date(last.done_at)<86400000?`<div class="dev"><span class="chip ${last.status==='done'?'ok':'no'}">${last.status==='done'?'✅ اترجعت':last.status==='failed'?'❌ فشل':'اتلغى'}</span> <code>${esc(last.sha.slice(0,7))}</code> · ${ago(last.done_at)}${last.note?` · <span class="muted">${esc(last.note)}</span>`:''}</div>`:'';
+ const list=RBC?RBC.map((c,i)=>`<div class="dev" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b style="font-size:14px">${esc(c.msg.slice(0,90))}</b><br><span class="muted"><code>${c.sha.slice(0,7)}</code> · ${ago(c.at)}</span></div>
+  ${i===0?'<span class="chip ok">الحالية</span>':`<button data-rb="${c.sha}" data-rbm="${esc(c.msg.slice(0,120))}" style="font-size:13px;padding:6px 10px;white-space:nowrap">↩ رجّع لدي</button>`}</div>`).join(''):RBERR?`<p class="err">${RBERR}</p>`:'<p class="muted">بيحمّل النسخ…</p>';
+ return `<details class="card" id="rbC" ${RBOPEN||p?'open':''}><summary style="cursor:pointer;font-weight:800;font-size:16px">↩️ رجوع لنسخة قديمة <span class="muted" style="font-weight:400">– لو آخر تحديث طلع فيه مشكلة</span></summary>
+  <p class="muted" style="margin:8px 0">اختار النسخة اللي كانت شغالة كويس. الأطلس على اللاب مش بيتأثر، والرجوع بيلغي كل اللي اتنشر بعدها لحد ما يتنشر تحديث جديد.</p>${st}${list}</details>`}
 const MF={t:'',b:'',lk:'',p:'',u:'',to:'',push:true};
 const DR={};   // تعديلات المسودات قبل ما تتبعت   // الفورم بيفضل زي ما هو مع التحديث
 const LINKS=[['','من غير لينك'],['p','📍 صفحة مشروع'],['go:alerts','🔔 التنبيهات'],['go:best','🏆 الأحسن'],['go:map','🗺 الخريطة'],['go:fav','⭐ المفضلة'],['go:quote','💰 عرض سعر'],['url','🔗 لينك خارجي']];
@@ -135,12 +148,14 @@ function draw(){const now=Date.now(),day=86400000;const act=USERS.filter(u=>u.ac
  ${pendHtml()}
  ${repHtml()}
  ${msgHtml()}
+ ${rbHtml()}
  <div class="card"><h3 style="margin:0 0 6px">📤 ابعت الأبلكيشن لحد</h3><p class="muted" style="margin:0 0 8px">هيسجل اسمه ورقمه، والطلب هيظهرلك فوق تدوس «وافق».</p>
   <div class="row"><input id="ip" type="tel" placeholder="رقم موبايله (اختياري)" style="flex:1;direction:ltr"><button class="on" id="iw">🟢 واتساب</button><button id="ic">📋 انسخ</button></div></div>
  <input id="q" placeholder="🔎 دوّر باسم أو رقم أو كود (#12) أو موبايل" value="${esc(Q)}" style="margin-bottom:12px">
  ${L.map(card).join('')||'<p class="muted" style="text-align:center">مفيش مستخدمين لسه</p>'}`;
  {const t=$('#rsd');if(t)t.onclick=()=>{SHOWDONE=!SHOWDONE;draw()}}
  msgBind();
+ {const d=$('#rbC');if(d)d.ontoggle=()=>{RBOPEN=d.open;if(d.open&&!RBC)rbCommits()};if(d&&d.open&&!RBC&&!RBERR)rbCommits()}
  $('#q').oninput=e=>{Q=e.target.value;const p=e.target.selectionStart;draw();const i=$('#q');i.focus();i.setSelectionRange(p,p)};
  const inv=`أهلاً 👋\nده أبلكيشن «بوصلة» – كل مشاريع العبور والعاصمة والمقطم بالأسعار وأنظمة السداد.\n\n📲 افتح اللينك ده من كروم واختار «تثبيت التطبيق»:\n${SITE}\n\nأو للأندرويد نزّل الأبلكيشن من هنا:\n${APK}\n\nأول مرة هتكتب اسمك ورقم موبايلك، وهوافق على دخولك على طول ✅`;
  $('#iw').onclick=()=>{let d=$('#ip').value.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'');if(/^01/.test(d))d='2'+d;location.href='https://wa.me/'+d+'?text='+encodeURIComponent(inv)};
@@ -163,6 +178,9 @@ function card(u){const ds=u.devices||[];const latest=window.APP_BUILD||'';
 M.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.dp){const id=b.dataset.dp;const d=DR[id]||{};if(!(d.t||'').trim()){toast('العنوان فاضي');return}if(!confirm('تبعت «'+d.t.trim()+'» لكل الزملاء؟'))return;b.disabled=true;
   const r=await A.rpc('admin_msg_publish',{p_pass:PASS,p_id:+id,p_title:d.t,p_body:d.b,p_push:true});toast(r&&r.ok?'اتبعتت ✓':'حصلت مشكلة');delete DR[id];setTimeout(load,4000);load();return}
+ if(b.dataset.rb){const sh=b.dataset.rb;if(!confirm('ترجّع الموقع والأبلكيشن للنسخة دي؟\n\n'+b.dataset.rbm+'\n\nكل اللي اتنشر بعدها هيتلغي لحد ما يتنشر تحديث جديد.'))return;b.disabled=true;
+  const r=await A.rpc('admin_rollback_request',{p_pass:PASS,p_sha:sh,p_msg:b.dataset.rbm});toast(r&&r.ok?'اتطلب ✓ – بيتنفّذ خلال دقايق':'حصلت مشكلة');load();return}
+ if(b.dataset.rbx){await A.rpc('admin_rollback_cancel',{p_pass:PASS,p_id:+b.dataset.rbx});toast('اتلغى');load();return}
  if(b.dataset.md){if(!confirm('تمسح الرسالة دي؟ (هتختفي من عند اللي لسه مشافهاش)'))return;await A.rpc('admin_msg_delete',{p_pass:PASS,p_id:+b.dataset.md});load();return}
  if(b.dataset.mr){const m=MSGS.find(x=>String(x.id)===b.dataset.mr);if(!m)return;Object.assign(MF,{t:m.title,b:m.body||'',to:m.target||'',lk:!m.url?'':/^p:/.test(m.url)?'p':/^https:/.test(m.url)?'url':m.url,p:/^p:/.test(m.url||'')?m.url.slice(2):'',u:/^https:/.test(m.url||'')?m.url:''});draw();$('#mT').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(b.dataset.ri){if(b.dataset.rs==='delete'&&!confirm('تمسح البلاغ ده؟'))return;b.disabled=true;const r=await A.rpc('admin_report_set',{p_pass:PASS,p_id:+b.dataset.ri,p_status:b.dataset.rs});toast(r.ok?'تمام ✓':'حصلت مشكلة');load();return}
