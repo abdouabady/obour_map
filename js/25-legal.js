@@ -7,6 +7,7 @@
   decree:{t:'قرار وزاري ✓',c:'lg-ok',i:'📜'},
   owned_reg:{t:'أرض ملك – عقد مسجل',c:'lg-ok',i:'🏷️'},
   minutes:{t:'محضر استلام',c:'lg-mid',i:'📄'},
+  excavation:{t:'تصريح حفر',c:'lg-mid',i:'🚜'},
   none:{t:'قرار وزاري: لسه',c:'lg-no',i:'⛔'},
   asked:{t:'ورق الأرض: مستني رد',c:'lg-unk',i:'❔'}
  };

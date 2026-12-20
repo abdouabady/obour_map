@@ -24,7 +24,7 @@ function header(){if(isMob())return;const tools=$1('header .tools');if(!tools||d
  document.addEventListener('click',e=>{if(!w.contains(e.target)&&!m.contains(e.target))m.classList.remove('open')})}
 
 // ---------- 2) «الرئيسية» = الواجهة + كل الأزرار ----------
-const TILES=[['map','🗺','الخريطة وكل المشاريع'],['quote','💰','عرض سعر'],['pdf','📄','عرض سعر PDF للعميل'],['notify','🔔','التنبيهات'],['fav','⭐','المفضلة'],['cmp','⚖️','قارن مشاريع'],['devs','🏗','المطورين'],['vis','👁','المشاريع على الخريطة'],['present','🖥','وضع العرض'],['theme','🎨','الثيم']];
+const TILES=[['map','🗺','الخريطة وكل المشاريع'],['quote','💰','عرض سعر'],['notify','🔔','التنبيهات'],['fav','⭐','المفضلة'],['cmp','⚖️','قارن مشاريع'],['devs','🏗','المطورين'],['vis','👁','المشاريع على الخريطة'],['present','🖥','وضع العرض'],['theme','🎨','الثيم']];
 function tilesHtml(){return `<div class="ltiles-w"><div class="ltiles">${TILES.map(t=>`<button type="button" class="ltile" data-tile="${t[0]}"><i>${t[1]}</i><span>${t[2]}</span></button>`).join('')}</div></div>`}
 function tileGo(k){const L=document.getElementById('landing');if(L)L.style.display='none';
  if(k==='map'){if(typeof goHome==='function')goHome();if(typeof setMap==='function')setMap(true)}
@@ -50,7 +50,7 @@ function tilesFix(){try{const L=document.getElementById('landing');if(!L)return;
 // ---------- 3) شريط أزرار ثابت في صفحة المشروع ----------
 function actBar(p){const D=document.getElementById('detail');if(!D||D.querySelector('.pbar'))return;const h=D.querySelector('.dhead');if(!h)return;
  const cm=typeof cmpSet!=='undefined'&&cmpSet.has(p.id);const hasLoc=p.location&&isFinite(p.location.lat);
- h.insertAdjacentHTML('afterend',`<div class="pbar"><b class="pbar-n">${esc(p.name_ar)}</b><button class="light" data-da="back">→ رجوع للقايمة</button><button class="on" data-da="quote">💰 عرض سعر</button><button class="light" data-da="wa">📲 اسكربت واتساب</button><button class="light" data-da="pdf">📄 PDF</button>${hasLoc?'<button class="light" data-da="map">🗺 المكان</button>':''}<button class="light" data-da="cmp">${cm?'✓ في المقارنة':'+ قارن'}</button></div>`);
+ h.insertAdjacentHTML('afterend',`<div class="pbar"><b class="pbar-n">${esc(p.name_ar)}</b><button class="light" data-da="back">→ رجوع للقايمة</button><button class="on" data-da="quote">💰 عرض سعر</button><button class="light" data-da="wa">📲 اسكربت واتساب</button>${hasLoc?'<button class="light" data-da="map">🗺 المكان</button>':''}<button class="light" data-da="cmp">${cm?'✓ في المقارنة':'+ قارن'}</button></div>`);
  D.querySelector('.pbar').onclick=e=>{const b=e.target.closest('[data-da]');if(!b)return;const k=b.dataset.da;
   if(k==='back')click('dBack');else if(k==='quote')click('dQuote');
   else if(k==='pdf'){click('dQuote');toast('اختار الوحدة ونظام السداد، وبعدين «📄 PDF للعميل»')}
