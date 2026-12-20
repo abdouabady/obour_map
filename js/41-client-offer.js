@@ -13,11 +13,12 @@ const E=s=>typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"]/g
 
 // ---------- 1) السعر الأساسي للوحدة ----------
 function upx(u){u=u||{};const pr=+u.price||0,pa=+u.price_after||0,d0=u.disc_unit!=null&&u.disc_unit!==''?+u.disc_unit:null;
+ if(+u.garage_add&&pa)return{net:pa,d:d0!=null?d0:0,list:pr,listReal:!u.list_derived,ga:+u.garage_add};
  if(u.price_net)return{net:pr,d:d0,list:d0!=null&&d0<1?pr/(1-d0):null,listReal:false};
  if(pa&&pa<pr)return{net:pa,d:d0!=null?d0:1-pa/pr,list:pr,listReal:!u.list_derived};
  return{net:null,d:null,list:pr,listReal:true}}
 // السعر بعد خصم نظام معيّن (d) – متثبت على رقم المطور
-function upNetFor(u,d){const x=upx(u);d=+d||0;if(x.net==null)return x.list*(1-d);if(x.d==null)return x.net;
+function upNetFor(u,d){const x=upx(u);d=+d||0;if(x.net!=null&&x.d!=null&&Math.abs(d-x.d)<1e-4)return x.net;if(x.ga)return x.list*(1-d)+x.ga;if(x.net==null)return x.list*(1-d);if(x.d==null)return x.net;
  // لو الليستة حقيقية: الفرق بين رقم المطور والليستة بعد خصمها (زي الجراج المضاف) بيفضل ثابت مع أي نظام
  if(x.listReal&&x.list){const ex=x.net-x.list*(1-x.d);if(Math.abs(ex)<=x.list*0.06)return x.list*(1-d)+ex}
  return x.net*(1-d)/(1-x.d)}
@@ -83,7 +84,8 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  else{net=x.list}
  if(list&&disc!=null&&disc<0.0005){list=null;disc=null}
  const note=String((u&&u.note)||a.note||'');
- const garage=/شامل\s*(?:ال)?جراج/.test(note)?'شامل الجراج':'';
+ const ga=x.ga||0;const garage=!ga&&/شامل\s*(?:ال)?جراج/.test(note)?'شامل الجراج':'';const sub=ga&&net?net-ga:null;
+ if(ga&&!x.listReal){list=null}if(ga&&list)disc=sel&&sel.disc!=null?sel.disc:x.d;
  const area=+a.area||(u&&+u.area)||0;
  const chips=[a.code&&('كود '+a.code),a.floor&&('الدور '+String(a.floor).replace(/^الدور\s*/,'')),a.view&&('فيو '+a.view),a.garden&&(+a.garden?'جاردن '+a.garden+' م²':''),a.phase&&String(a.phase)].filter(Boolean).map(clean).filter(Boolean);
  const del=clean(byCat(p.delivery,cat));let mt=clean(byCat(p.maintenance,cat));
@@ -94,7 +96,7 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  const ok=i=>i&&i.src&&!String(i.src).startsWith('idb:');
  const dev=typeof devName==='function'?devName(p.developer):'';
  return{p,a,u,proj:p.name_ar||'',en:p.name_en||'',dev,place:clean([typeof areaName==='function'?areaName(p.area):'',p.district].filter(Boolean).join(' – ')),
-  title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,garage,ppm:area&&net?net/area:null,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
+  title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
   plan:ok(plan)?plan:null,site:site&&ok(site.im)?site.im:null,hero:ok(hero)?hero:null,client:opt.client||'',
   who:{n:(typeof BROKER_NAME!=='undefined'&&BROKER_NAME)||'',t:(typeof BROKER_TEL!=='undefined'&&BROKER_TEL)||''}}}
 
@@ -107,8 +109,9 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
  ${d.client?`<p class="co-cl">عرض مخصوص لـ <b>${E(d.client)}</b></p>`:''}
  <section class="co-unit"><h2>${E(d.title)}</h2><div class="co-ch">${d.area?`<span class="ar">${fmt(d.area)} م²</span>`:''}${d.chips.map(c=>`<span>${E(c)}</span>`).join('')}</div></section>
  <section class="co-mid${(d.plan||d.hero)?'':' noimg'}">
-  <div class="co-price">${d.list?`<div class="ln"><small>السعر قبل الخصم</small><s>${F(d.list)}</s></div><div class="ln dc"><small>الخصم</small><b>${PCT(d.disc)}</b></div>`:''}
-   <div class="net"><small>${d.list?'السعر بعد الخصم':'سعر الوحدة'}</small><b>${F(d.net)}</b><em>جنيه</em>${d.garage?`<i>${d.garage}</i>`:''}</div>
+  <div class="co-price">${d.list?`<div class="ln"><small>${d.ga?'سعر الشقة قبل الخصم':'السعر قبل الخصم'}</small><s>${F(d.list)}</s></div><div class="ln dc"><small>الخصم</small><b>${PCT(d.disc)}</b></div>`:''}
+   ${d.ga?`<div class="ln"><small>سعر الشقة بعد الخصم</small><b>${F(d.sub)}</b></div><div class="ln"><small>+ الجراج (من غير خصم)</small><b>${F(d.ga)}</b></div>`:''}
+   <div class="net"><small>${d.ga?'الإجمالي شامل الجراج':d.list?'السعر بعد الخصم':'سعر الوحدة'}</small><b>${F(d.net)}</b><em>جنيه</em>${d.garage?`<i>${d.garage}</i>`:''}</div>
    ${d.ppm?`<div class="ln"><small>سعر المتر</small><b>${F(d.ppm)}</b></div>`:''}
    ${d.del?`<div class="ln"><small>الاستلام</small><b class="t">${E(d.del)}</b></div>`:''}
    ${d.fin?`<div class="ln"><small>التشطيب</small><b class="t">${E(d.fin)}</b></div>`:''}
@@ -124,7 +127,8 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
 // ---------- 5) النص (واتساب) ----------
 function text(d,o){const L=[`🏡 ${d.proj}${d.dev?' – '+d.dev:''}`];if(d.place)L.push(`📍 ${d.place}`);L.push('',`🔑 ${d.title}`);
  const ch=[d.area?fmt(d.area)+' م²':'',...d.chips].filter(Boolean);if(ch.length)L.push('▫️ '+ch.join(' · '));L.push('');
- if(d.list){L.push(`💰 السعر قبل الخصم: ${F(d.list)} جنيه`,`🎯 الخصم: ${PCT(d.disc)}`,`✅ السعر بعد الخصم: ${F(d.net)} جنيه${d.garage?' ('+d.garage+')':''}`)}
+ if(d.ga){if(d.list)L.push(`💰 سعر الشقة قبل الخصم: ${F(d.list)} جنيه`,`🎯 الخصم: ${PCT(d.disc)}`);L.push(`🏠 سعر الشقة بعد الخصم: ${F(d.sub)} جنيه`,`🚗 + الجراج (من غير خصم): ${F(d.ga)} جنيه`,`✅ الإجمالي شامل الجراج: ${F(d.net)} جنيه`)}
+ else if(d.list){L.push(`💰 السعر قبل الخصم: ${F(d.list)} جنيه`,`🎯 الخصم: ${PCT(d.disc)}`,`✅ السعر بعد الخصم: ${F(d.net)} جنيه${d.garage?' ('+d.garage+')':''}`)}
  else L.push(`💰 السعر: ${F(d.net)} جنيه${d.garage?' ('+d.garage+')':''}`);
  if(d.ppm)L.push(`📊 سعر المتر: ${F(d.ppm)} جنيه`);
  const rows=o.all?d.plans:d.plans.filter(r=>r.sel||!d.sel);
@@ -144,7 +148,7 @@ async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Pr
  const c=document.createElement('canvas'),x=c.getContext('2d');const FT=(s,w,f)=>`${w||400} ${s}px ${f||'Alexandria'}, Cairo, Tahoma, Arial`;
  // قياس الارتفاع
  const imgW=im2?(W-P*2-20)/2:W-P*2;const ih=im=>im?Math.min(im2?520:640,imgW*im.height/im.width):0;const IH=Math.max(ih(im1),ih(im2));
- const priceLines=1+(d.list?2:0)+(d.ppm?1:0);const infoLines=[d.del,d.fin,d.mt].filter(Boolean).length;
+ const priceLines=1+(d.list?2:0)+(d.ga?2:0)+(d.ppm?1:0);const infoLines=[d.del,d.fin,d.mt].filter(Boolean).length;
  const one=d.fac.some(h=>h.length>38);const facRows=one?Math.min(d.fac.length,10):Math.ceil(Math.min(d.fac.length,10)/2);
  const H=P+176+(d.client?44:0)+120+priceLines*58+60+(infoLines?infoLines*48+20:0)+(IH?IH+40:0)+(rows.length?80+rows.length*62:0)+(facRows?70+facRows*44:0)+110;
  c.width=W;c.height=H;x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
@@ -166,8 +170,9 @@ async function toImage(d,o){try{if(document.fonts&&document.fonts.load){await Pr
  const box=(lbl,val,opt)=>{opt=opt||{};x.fillStyle=opt.bg||ST;x.fillRect(P,y,W-P*2,opt.h||50);x.fillStyle=MU;x.font=FT(21,400,'Cairo');x.fillText(lbl,W-P-18,y+(opt.h||50)/2+8);
   x.textAlign='left';x.fillStyle=opt.c||IN;x.font=FT(opt.s||26,opt.w||700);x.fillText(val,P+18,y+(opt.h||50)/2+(opt.s?opt.s/3:9));
   if(opt.strike){const w=x.measureText(val).width;x.strokeStyle=MU;x.lineWidth=2;x.beginPath();x.moveTo(P+16,y+25);x.lineTo(P+20+w,y+25);x.stroke()}x.textAlign='right';y+=(opt.h||50)+8};
- if(d.list){box('السعر قبل الخصم',F(d.list),{c:MU,w:400,strike:true});box('الخصم',PCT(d.disc),{c:GR})}
- box(d.list?'السعر بعد الخصم'+(d.garage?' · '+d.garage:''):'سعر الوحدة'+(d.garage?' · '+d.garage:''),F(d.net)+' جنيه',{bg:IN,c:'#fff',s:38,w:800,h:76});
+ if(d.list){box(d.ga?'سعر الشقة قبل الخصم':'السعر قبل الخصم',F(d.list),{c:MU,w:400,strike:true});box('الخصم',PCT(d.disc),{c:GR})}
+ if(d.ga){box('سعر الشقة بعد الخصم',F(d.sub));box('+ الجراج (من غير خصم)',F(d.ga))}
+ box(d.ga?'الإجمالي شامل الجراج':d.list?'السعر بعد الخصم'+(d.garage?' · '+d.garage:''):'سعر الوحدة'+(d.garage?' · '+d.garage:''),F(d.net)+' جنيه',{bg:IN,c:'#fff',s:38,w:800,h:76});
  x.fillStyle='#e8d3b4';
  if(d.ppm)box('سعر المتر',F(d.ppm)+' جنيه');
  [['الاستلام',d.del],['التشطيب',d.fin],['الصيانة',d.mt]].filter(r=>r[1]).forEach(r=>{x.fillStyle=MU;x.font=FT(20,400,'Cairo');x.fillText(r[0],W-P,y+30);x.fillStyle=IN;x.font=FT(21,600,'Cairo');x.fillText(r[1],W-P-130,y+30,W-P*2-140);y+=48});
