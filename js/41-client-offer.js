@@ -89,7 +89,7 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  const area=+a.area||(u&&+u.area)||0;
  const chips=[a.code&&('كود '+a.code),a.floor&&('الدور '+String(a.floor).replace(/^الدور\s*/,'')),a.view&&('فيو '+a.view),a.garden&&(+a.garden?'جاردن '+a.garden+' م²':''),a.phase&&String(a.phase)].filter(Boolean).map(clean).filter(Boolean);
  const del=clean(byCat(p.delivery,cat));let mt=clean(byCat(p.maintenance,cat));
- const mp=mt.match(/(\d+(?:\.\d+)?)\s*%/);if(mp&&net)mt=mt.replace(mp[0],`${mp[1]}% (${F(net*mp[1]/100)} جنيه)`);
+ const mp=mt.match(/(\d+(?:\.\d+)?)\s*%/);if(mp&&net&&!(x.ga))mt=mt.replace(mp[0],`${mp[1]}% (${F(net*mp[1]/100)} جنيه)`);  // الجراج: المطور مش كاتب الصيانة على أنهي رقم – منحسبش مبلغ
  const fac=(p.highlights||[]).map(clean).filter(h=>h&&h.length>2&&!/عمولة|بروكر|سيلز|EOI|إي أو آي/i.test(h)).slice(0,10);
  const plan=typeof unitPlanImg==='function'?unitPlanImg(p,a):null;let site=null;try{site=typeof ucSite==='function'?ucSite(p,a):null}catch(e){}
  let hero=null;if(!plan){const m=typeof mainImg==='function'?mainImg(p):null;hero=m?(typeof m==='string'?{src:m}:m):null}

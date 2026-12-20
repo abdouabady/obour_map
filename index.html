@@ -71,7 +71,7 @@ const putK=async k=>{await rekeyClean();const db=await idb();return new Promise(
 const delK=async()=>{const db=await idb();return new Promise(res=>{const t=db.transaction('k','readwrite');t.objectStore('k').delete('key');t.oncomplete=res})};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function swReady(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
- if(navigator.serviceWorker.controller)return;await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,6000)})}
+ if(navigator.serviceWorker.controller)return;await new Promise(res=>{navigator.serviceWorker.addEventListener('controllerchange',res,{once:true});setTimeout(res,2500)})}
 const A=window.BouslaAuth;
 if(/[?&]lock=1/.test(location.search)){if(A)await A.wipe();else await delK().catch(()=>{})}
 const have0=await getK().catch(()=>null);

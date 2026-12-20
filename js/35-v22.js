@@ -1,7 +1,7 @@
 // 35-v22.js — بوصلة 2.2: آخر سعر + تاريخ السعر · سعر قديم للعلم · سعر المتر بعد الخصم · نشاط المطور · عروض من غير تاريخ · رقم النسخة
 // ملف من ملفات الأطلس – بيتحمل بعد 34-price-dates.js. مبيغيرش في البيانات، بيغير طريقة العرض بس.
 (function(){
-window.APP_VER=window.APP_VER||'2.8.3';
+window.APP_VER=window.APP_VER||'2.8.4';
 const MS=864e5;
 const age=d=>typeof pdAge==='function'?pdAge(d):null;
 const money=v=>typeof aptMoney==='function'?aptMoney(v):Math.round(v).toLocaleString('en-US');
