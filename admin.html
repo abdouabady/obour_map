@@ -77,12 +77,16 @@ async function load(fromLogin){let r;try{r=await A.rpc('admin_list',{p_pass:PASS
  try{const x=await A.rpc('admin_msgs',{p_pass:PASS});if(x&&x.ok){MSGS=x.msgs||[];PUSHU=new Set(x.push_users||[]);PREADY=!!x.push_ready;MSGOK=true}}catch(e){MSGOK=false}draw()}
 let REP=[],REKEY=0,ROT=null,SHOWDONE=false;
 let MSGS=[],PUSHU=new Set(),PREADY=false,MSGOK=false,MSHOW=false;
-const MF={t:'',b:'',lk:'',p:'',u:'',to:'',push:true};   // الفورم بيفضل زي ما هو مع التحديث
+const MF={t:'',b:'',lk:'',p:'',u:'',to:'',push:true};
+const DR={};   // تعديلات المسودات قبل ما تتبعت   // الفورم بيفضل زي ما هو مع التحديث
 const LINKS=[['','من غير لينك'],['p','📍 صفحة مشروع'],['go:alerts','🔔 التنبيهات'],['go:best','🏆 الأحسن'],['go:map','🗺 الخريطة'],['go:fav','⭐ المفضلة'],['go:quote','💰 عرض سعر'],['url','🔗 لينك خارجي']];
 function msgHtml(){if(!MSGOK)return '';const act=USERS.filter(u=>u.active);const pu=act.filter(u=>PUSHU.has(u.id)).length;
  const tgt=MF.to?act.filter(u=>u.id===MF.to):act;const tp=tgt.filter(u=>PUSHU.has(u.id)).length;
- const hist=MSHOW?MSGS:MSGS.slice(0,3);
- return `<div class="card" id="msgF" style="border:2px solid #0ea5e9"><h3 style="margin:0 0 4px">📢 ابعت رسالة للزملاء</h3>
+ const drafts=MSGS.filter(m=>m.status==='draft');const sent=MSGS.filter(m=>m.status!=='draft');const hist=MSHOW?sent:sent.slice(0,3);
+ return drafts.map(m=>{const d=DR[m.id]||(DR[m.id]={t:m.title,b:m.body||''});return `<div class="card" style="border:2px dashed #0ea5e9;background:#f0f9ff">
+  <h3 style="margin:0 0 4px">🤖 مسودة إشعار جاهزة${m.seq?' – تحديث الداتا #'+m.seq:''}</h3><p class="muted" style="margin:0 0 8px">اتعملت أوتوماتيك من آخر تحديث للداتا. عدّلها لو حابب وابعتها، أو امسحها.</p>
+  <input data-dt="${m.id}" maxlength="120" value="${esc(d.t)}" style="margin-bottom:8px"><textarea data-db="${m.id}" maxlength="1000" style="min-height:110px;margin-bottom:8px">${esc(d.b)}</textarea>
+  <div class="row"><button class="on" data-dp="${m.id}" style="flex:1;height:46px">📢 ابعتها للكل (${pu} إشعار)</button><button class="red" data-md="${m.id}">🗑 امسحها</button></div></div>`}).join('')+`<div class="card" id="msgF" style="border:2px solid #0ea5e9"><h3 style="margin:0 0 4px">📢 ابعت رسالة للزملاء</h3>
  <p class="muted" style="margin:0 0 10px">بتظهر جوه الأبلكيشن لكل اللي تبعتلهم، واللي مفعّل الإشعارات (${pu} من ${act.length}) بيوصله إشعار على موبايله كمان.${PREADY?'':'<br>⚠️ الإشعارات على الموبايل لسه بتتجهز على السيرفر – الرسالة هتظهر جوه الأبلكيشن عادي.'}</p>
  <input id="mT" maxlength="120" placeholder="العنوان – مثلاً: 🔥 خصم 10% في كومونا" value="${esc(MF.t)}" style="margin-bottom:8px">
  <textarea id="mB" maxlength="1000" placeholder="التفاصيل (اختياري)" style="min-height:90px;margin-bottom:8px">${esc(MF.b)}</textarea>
@@ -92,13 +96,14 @@ function msgHtml(){if(!MSGOK)return '';const act=USERS.filter(u=>u.active);const
  ${MF.lk==='url'?`<input id="mU" placeholder="https://…" value="${esc(MF.u)}" style="margin-bottom:8px;direction:ltr">`:''}
  <label class="row" style="margin:2px 0 10px;font-size:14px"><input type="checkbox" id="mPu" ${MF.push?'checked':''} style="width:20px;height:20px"> ابعتها كإشعار على الموبايل كمان (${tp} هيوصلهم)</label>
  <button class="on" id="mS" style="width:100%;height:48px;font-size:16px">📢 ابعت ${MF.to?'للزميل ده':'للكل'}</button>
- ${MSGS.length?`<div style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>اللي اتبعت</b>${MSGS.length>3?`<button id="mH" style="font-size:12px;padding:4px 10px">${MSHOW?'أقل':'الكل ('+MSGS.length+')'}</button>`:''}</div>
- ${hist.map(m=>{const total=m.target?1:act.length;return `<div class="dev"><b>${esc(m.title)}</b>${m.body?`<div class="muted" style="white-space:pre-wrap">${esc(m.body)}</div>`:''}
+ ${sent.length?`<div style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>اللي اتبعت</b>${sent.length>3?`<button id="mH" style="font-size:12px;padding:4px 10px">${MSHOW?'أقل':'الكل ('+sent.length+')'}</button>`:''}</div>
+ ${hist.map(m=>{const total=m.target?1:act.length;return `<div class="dev"><b>${m.source==='auto'?'🤖 ':''}${esc(m.title)}</b>${m.body?`<div class="muted" style="white-space:pre-wrap">${esc(m.body)}</div>`:''}
   <span class="muted">${ago(m.created_at)} · ${m.target?'لـ '+esc(m.target_name||'زميل'):'للكل'} · 👁 شافها ${m.seen} من ${total}${m.push?(m.sent_push==null?' · 🔔 بيتبعت…':` · 🔔 وصل لـ ${m.sent_push} جهاز${m.push_fail?' ('+m.push_fail+' موصلش)':''}`):''}</span>
   ${(m.seen_by||[]).length?`<details><summary class="muted" style="cursor:pointer">مين شافها</summary><div class="muted">${m.seen_by.map(esc).join('، ')}</div></details>`:''}
   <div class="row" style="margin-top:4px"><button data-mr="${m.id}" style="font-size:12px;padding:4px 10px">↻ ابعتها تاني</button><button class="red" data-md="${m.id}" style="font-size:12px;padding:4px 10px;margin-inline-start:auto">🗑</button></div></div>`}).join('')}</div>`:''}
  </div>`}
-function msgBind(){const f=$('#msgF');if(!f)return;
+function msgBind(){M.querySelectorAll('[data-dt],[data-db]').forEach(el=>el.oninput=()=>{const id=el.dataset.dt||el.dataset.db;DR[id]=DR[id]||{};if(el.dataset.dt)DR[id].t=el.value;else DR[id].b=el.value});
+ const f=$('#msgF');if(!f)return;
  const sync=()=>{MF.t=$('#mT').value;MF.b=$('#mB').value;if($('#mP'))MF.p=$('#mP').value;if($('#mU'))MF.u=$('#mU').value;MF.push=$('#mPu').checked};
  f.addEventListener('input',sync);
  $('#mL').onchange=e=>{sync();MF.lk=e.target.value;draw();const n=$('#mP')||$('#mU');if(n)n.focus()};
@@ -156,6 +161,8 @@ function card(u){const ds=u.devices||[];const latest=window.APP_BUILD||'';
   ${(u.favs||[]).length?`<details class="dev"><summary style="cursor:pointer"><b>⭐ مفضلته (${u.favs.length})</b></summary>${u.favs.map(f=>`<div class="muted" style="margin:4px 0">• ${esc(f.pname||f.pid||'')} – ${esc(f.lbl||'')}${f.area?' · '+Math.round(f.area)+' م²':''}${f.price?' · '+Number(f.price).toLocaleString('en-US')+' ج':''}</div>`).join('')}</details>`:''}
   <div class="row" style="margin-top:10px">${u.active?`<button class="red" data-act="0" data-u="${u.id}">🔒 اقفل عليه</button>`:`<button class="grn" data-act="1" data-u="${u.id}">🔓 افتحله</button>`}<button data-del="${u.id}" style="margin-inline-start:auto">🗑 امسحه</button></div></div>`}
 M.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.dp){const id=b.dataset.dp;const d=DR[id]||{};if(!(d.t||'').trim()){toast('العنوان فاضي');return}if(!confirm('تبعت «'+d.t.trim()+'» لكل الزملاء؟'))return;b.disabled=true;
+  const r=await A.rpc('admin_msg_publish',{p_pass:PASS,p_id:+id,p_title:d.t,p_body:d.b,p_push:true});toast(r&&r.ok?'اتبعتت ✓':'حصلت مشكلة');delete DR[id];setTimeout(load,4000);load();return}
  if(b.dataset.md){if(!confirm('تمسح الرسالة دي؟ (هتختفي من عند اللي لسه مشافهاش)'))return;await A.rpc('admin_msg_delete',{p_pass:PASS,p_id:+b.dataset.md});load();return}
  if(b.dataset.mr){const m=MSGS.find(x=>String(x.id)===b.dataset.mr);if(!m)return;Object.assign(MF,{t:m.title,b:m.body||'',to:m.target||'',lk:!m.url?'':/^p:/.test(m.url)?'p':/^https:/.test(m.url)?'url':m.url,p:/^p:/.test(m.url||'')?m.url.slice(2):'',u:/^https:/.test(m.url||'')?m.url:''});draw();$('#mT').scrollIntoView({behavior:'smooth',block:'center'});return}
  if(b.dataset.ri){if(b.dataset.rs==='delete'&&!confirm('تمسح البلاغ ده؟'))return;b.disabled=true;const r=await A.rpc('admin_report_set',{p_pass:PASS,p_id:+b.dataset.ri,p_status:b.dataset.rs});toast(r.ok?'تمام ✓':'حصلت مشكلة');load();return}
