@@ -183,8 +183,11 @@ async function checkUpdate(manual){if(!navigator.onLine){if(manual)toast('مفي
  if(manual&&!(swReg&&swReg.waiting))toast('عندك آخر نسخة ✓')}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;
-  const watch=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpd('في نسخة جديدة من الأطلس')})};
-  if(r.waiting&&navigator.serviceWorker.controller)showUpd('في نسخة جديدة من الأطلس');
+  // التحديث بيتطبق لوحده: لو لسه فاتح الأبلكيشن (أول 20 ثانية) أو لما تخرج منه – من غير ما تدوس «حدّث»
+  const early=()=>performance.now()<20000;const apply=w=>{try{w.postMessage('skip')}catch(e){}};
+  const watch=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){if(early())apply(w);else showUpd('في نسخة جديدة من الأطلس')}})};
+  if(r.waiting&&navigator.serviceWorker.controller){if(early())apply(r.waiting);else showUpd('في نسخة جديدة من الأطلس')}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&r.waiting&&navigator.serviceWorker.controller)apply(r.waiting)});
   r.addEventListener('updatefound',()=>watch(r.installing));
   setTimeout(()=>checkUpdate(false),4000)}).catch(()=>{});
  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
