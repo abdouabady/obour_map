@@ -51,7 +51,7 @@ label input{width:auto;height:auto}
   <div class="sp" style="margin:0 auto 16px"></div>
   <p class="note" id="wmsg">طلبك اتبعت ✅<br>مستني الموافقة، وأول ما تتم الأبلكيشن هيفتح لوحده.</p>
   <button type="button" id="wwa" style="background:#25d366;color:#fff">🟢 ابعت على واتساب إنك سجلت</button>
-  <button type="button" id="wchk" style="background:transparent;color:#e0a800;border:1px solid #e0a800">اتأكد دلوقتي</button>
+  <button type="button" id="wchk" style="background:transparent;color:#e0a800;border:1px solid #e0a800">🔄 اتأكدت من الموافقة؟ دوس هنا</button>
   <button type="button" id="wre" style="background:transparent;color:#93a3bd;font-size:14px;height:40px">غيّر الاسم أو الرقم</button>
  </div>
 </div>
@@ -66,7 +66,7 @@ if(!('serviceWorker' in navigator)||!window.crypto||!crypto.subtle){$('#msg').te
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('atlas-sec',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const getK=async()=>{const db=await idb();return new Promise(res=>{const q=db.transaction('k').objectStore('k').get('key');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})};
 const salt0=()=>{try{return localStorage.getItem('bousla_salt')||''}catch(e){return ''}};
-const rekeyClean=async()=>{try{if(C&&C.salt&&salt0()!==C.salt){for(const n of await caches.keys())if(/^atlas-(img|data)/.test(n))await caches.delete(n);try{const c=await caches.open('atlas-data');await c.put('crypt.json',new Response(JSON.stringify(C)))}catch(e){}}if(C&&C.salt)localStorage.setItem('bousla_salt',C.salt)}catch(e){}};
+const rekeyClean=async()=>{try{if(C&&C.salt&&salt0()&&salt0()!==C.salt){for(const n of await caches.keys())if(/^atlas-(img|data)/.test(n))await caches.delete(n);try{const c=await caches.open('atlas-data');await c.put('crypt.json',new Response(JSON.stringify(C)))}catch(e){}}if(C&&C.salt)localStorage.setItem('bousla_salt',C.salt)}catch(e){}};
 const putK=async k=>{await rekeyClean();const db=await idb();return new Promise(res=>{const t=db.transaction('k','readwrite');t.objectStore('k').put(k,'key');t.oncomplete=res})};
 const delK=async()=>{const db=await idb();return new Promise(res=>{const t=db.transaction('k','readwrite');t.objectStore('k').delete('key');t.oncomplete=res})};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -92,18 +92,18 @@ let pollT=0;
 async function poll(){clearTimeout(pollT);const tok=await A.get('token');if(!tok){showForm();return}
  try{const r=await A.rpc('app_ping',{p_token:tok,p_info:await A.info()},10000);
   if(r&&r.ok&&r.key){const key=await imp(r.key);await putK(key);try{localStorage.removeItem('bousla_blocked');const w=JSON.parse(localStorage.getItem('bousla_who')||'{}');w.name=r.name;localStorage.setItem('bousla_who',JSON.stringify(w))}catch(e){}
-   $('#wmsg').innerHTML='✅ اتوافق عليك – بيفتح…';await swReady();go();return}
-  if(r&&r.err==='pending'&&/بيحدّث/.test($('#wmsg').textContent)){$('#wmsg').innerHTML='طلبك اتبعت ✅<br>مستني الموافقة، وأول ما تتم الأبلكيشن هيفتح لوحده.';$('#wwa').style.visibility=''}
+   $('#wmsg').innerHTML='✅ تمام – بيفتح…';['#wwa','#wchk','#wre'].forEach(s=>$(s).style.display='none');if(!navigator.serviceWorker.controller)await swReady();go();return}
+  if(r&&r.err==='pending'&&/بيحدّث/.test($('#wmsg').textContent)){$('#wmsg').innerHTML='طلبك اتبعت ✅<br>مستني الموافقة، وأول ما تتم الأبلكيشن هيفتح لوحده.';$('#wwa').style.visibility='';$('#wchk').style.display='';$('#wre').style.display=''}
   if(r&&r.err==='blocked'){await A.wipe(true);location.replace('index.html?blocked=1');return}
   if(r&&r.err==='unknown'){await A.del('token');$('#wait').style.display='none';showForm('الطلب اترفض أو اتمسح – ابعت طلب جديد');return}}catch(e){}
  pollT=setTimeout(poll,document.visibilityState==='visible'?5000:20000)}
 function showWait(){$('#f').style.display='none';
- try{if(localStorage.getItem('bousla_code')&&!BLK){const w=$('#wait');$('#wmsg').innerHTML='🔄 بيحدّث بيانات الدخول…<br>ثواني وهيفتح لوحده.';$('#wwa').style.visibility='hidden'}}catch(e){}$('#msg').style.display='none';$('#wait').style.display='block';
+ try{if(localStorage.getItem('bousla_code')&&!BLK){const w=$('#wait');$('#wmsg').innerHTML='🔄 بيحدّث بيانات الدخول…<br>ثواني وهيفتح لوحده.';$('#wwa').style.visibility='hidden';$('#wchk').style.display='none';$('#wre').style.display='none'}}catch(e){}$('#msg').style.display='none';$('#wait').style.display='block';
  let who={};try{who=JSON.parse(localStorage.getItem('bousla_who')||'{}')}catch(e){}
  const tel=String((window.BOUSLA_API&&BOUSLA_API.admin_tel)||'').replace(/\D/g,'').replace(/^0/,'20');
  $('#wwa').style.display=tel?'':'none';
  $('#wwa').onclick=()=>location.href='https://wa.me/'+tel+'?text='+encodeURIComponent(`أهلاً، أنا ${who.n||''} (${who.p||''})\nسجلت على أبلكيشن بوصلة ومستني موافقتك 🙏`);
- $('#wchk').onclick=()=>{$('#wchk').textContent='بيتأكد…';poll().finally(()=>setTimeout(()=>$('#wchk').textContent='اتأكد دلوقتي',800))};
+ $('#wchk').onclick=()=>{$('#wchk').textContent='بيتأكد…';poll().finally(()=>setTimeout(()=>$('#wchk').textContent='🔄 اتأكدت من الموافقة؟ دوس هنا',800))};
  $('#wre').onclick=async()=>{await A.del('token');clearTimeout(pollT);$('#wait').style.display='none';$('#msg').style.display='';showForm()};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});poll()}
 function showForm(msg){$('#f').style.display='block';$('#go').disabled=false;$('#go').textContent=ACC?'ابعت طلب الدخول':'افتح';if(msg)$('#err').textContent=msg;(ACC&&!$('#nm').value?$('#nm'):ACC?$('#ph'):$('#pw')).focus()}
