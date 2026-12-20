@@ -54,6 +54,7 @@ function moreDraw(){const nf=(typeof favAll==='function')?favAll().length:0;cons
  <button type="button" class="mrow" data-m="cmp"><span class="ic">⚖️</span><span>المقارنة<small>${nc>=2?'اعرض مقارنة '+nc+' مشاريع':nc?'مشروع واحد في المقارنة – ضيف كمان واحد':'دوس «+ أضف للمقارنة» في صفحة أي مشروع'}</small></span></button>
  <button type="button" class="mrow" data-m="dev"><span class="ic">🏢</span><span>المطورين<small>كل المطورين ومشاريعهم</small></span></button>
  <button type="button" class="mrow" data-m="me"><span class="ic">👤</span><span>بياناتي في الرسايل<small>${esc(profLine()||'اسمك ورقمك اللي بيظهروا في عرض السعر والواتساب')}</small></span></button>
+ <button type="button" class="mrow" data-m="push"><span class="ic">🔔</span><span>الإشعارات<small>يوصلك أي عرض أو رسالة مهمة</small></span></button>
  <button type="button" class="mrow" data-m="vis"><span class="ic">👁</span><span>المشاريع على الخريطة<small>اختار اللي يظهر على الخريطة</small></span></button>
  <button type="button" class="mrow${(typeof present!=='undefined'&&!present)?' on':''}" data-m="int"><span class="ic">🔒</span><span>البيانات الداخلية<small>العمولات والملاحظات – اقفلها قدام العميل</small></span><span class="sw"></span></button>
  <button type="button" class="mrow" data-m="theme"><span class="ic">🎨</span><span>الشكل والألوان<small>مودرن · داكن · كلاسيك</small></span></button>
