@@ -19,7 +19,7 @@ function upx(u){u=u||{};const pr=+u.price||0,pa=+u.price_after||0,d0=u.disc_unit
 // السعر بعد خصم نظام معيّن (d) – متثبت على رقم المطور
 function upNetFor(u,d){const x=upx(u);d=+d||0;if(x.net==null)return x.list*(1-d);if(x.d==null)return x.net;
  // لو الليستة حقيقية: الفرق بين رقم المطور والليستة بعد خصمها (زي الجراج المضاف) بيفضل ثابت مع أي نظام
- if(x.listReal&&x.list){const ex=x.net-x.list*(1-x.d);if(Math.abs(ex)<=x.list*0.12)return x.list*(1-d)+ex}
+ if(x.listReal&&x.list){const ex=x.net-x.list*(1-x.d);if(Math.abs(ex)<=x.list*0.06)return x.list*(1-d)+ex}
  return x.net*(1-d)/(1-x.d)}
 window.upx=upx;window.upNetFor=upNetFor;
 
