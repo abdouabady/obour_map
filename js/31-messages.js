@@ -106,26 +106,6 @@ async function keepAlive(){if(!CAN||Notification.permission!=='granted'||!naviga
  if(s){const key=await serverKey();const k=s.options&&s.options.applicationServerKey;const kk=k&&btoa(String.fromCharCode(...new Uint8Array(k))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   if(key&&kk&&kk!==key){await enable();return}await send(s)}else if(localStorage.getItem('bousla_push')==='on')await enable()}catch(e){}}
 
-// ---------- 🤖 ملخص أوتوماتيك لكل تحديث داتا ← مسودة عند الأدمن (هو اللي بيوافق قبل ما تتبعت) ----------
-function autoCompose(list){const nm=id=>{const P=((typeof DB!=='undefined'?DB:window.DB)||{}).projects||[];const p=P.find(x=>x.id===id);return p?p.name_ar:''};
- const G={};list.forEach(c=>{if(!c||c.k==='fix'||c.k==='info'||!c.pid)return;(G[c.k]=G[c.k]||[]).push(c)});
- const names=a=>{const u=[...new Set(a.map(c=>nm(c.pid)).filter(Boolean))];return u.length>3?u.slice(0,3).join('، ')+' و'+(u.length-3)+' غيرهم':u.join(' و')};
- const L=[];let title='';
- if(G.proj){L.push('🆕 مشاريع جديدة: '+names(G.proj));if(!title)title=G.proj.length===1?'🆕 مشروع جديد: '+names(G.proj):'🆕 '+new Set(G.proj.map(c=>c.pid)).size+' مشاريع جديدة'}
- if(G.down){L.push('📉 أسعار نزلت: '+names(G.down));if(!title)title='📉 أسعار نزلت في '+names(G.down)}
- if(G.offer){L.push('🎁 عروض جديدة: '+names(G.offer));if(!title)title='🎁 عرض جديد في '+names(G.offer)}
- if(G.unit){const np=new Set(G.unit.map(c=>c.pid)).size;L.push('🏠 '+G.unit.length+' وحدة جديدة في '+(np===1?names(G.unit):np+' مشاريع'));if(!title)title='🏠 '+G.unit.length+' وحدة جديدة في بوصلة'}
- if(G.up){L.push('📈 أسعار زادت: '+names(G.up));if(!title)title='📈 تحديث أسعار في '+names(G.up)}
- if(!L.length)return null;return {title:title.slice(0,120),body:L.join('\n')+'\n\nافتح «التنبيهات» للتفاصيل 👇'}}
-async function autoDraft(){try{const C=window.CHANGES||[];if(!C.length||!navigator.onLine)return;const mx=Math.max(0,...C.map(c=>+c.seq||0));if(!mx)return;
- if((+localStorage.getItem('bousla_auto_seq')||0)>=mx)return;
- const r=await A.rpc('app_auto_seq',{},8000);if(!r||!r.ok)return;const from=r.seq==null?mx-1:+r.seq;
- if(from>=mx){localStorage.setItem('bousla_auto_seq',String(mx));return}
- const msg=autoCompose(C.filter(c=>(+c.seq||0)>Math.max(from,mx-3)));   // آخر 3 تحديثات بالكتير
- const tok=await A.get('token');if(!tok)return;
- if(msg){const x=await A.rpc('app_auto_draft',{p_token:tok,p_seq:mx,p_title:msg.title,p_body:msg.body,p_url:'go:alerts'},10000);if(!x||!x.ok)return}
- localStorage.setItem('bousla_auto_seq',String(mx))}catch(e){}}
-setTimeout(autoDraft,12000);
 setTimeout(()=>inbox(true),2500);setTimeout(keepAlive,6000);setTimeout(maybePrompt,9000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>inbox(false),700)});
 window.addEventListener('online',()=>inbox(true));
