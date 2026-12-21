@@ -178,7 +178,7 @@ function text(d,o){const SEP='┈┈┈┈┈┈┈┈┈┈┈┈';const J=n=>F
 
 // ---------- 6) الصورة (Canvas) ----------
 function loadImg(src){return new Promise(r=>{if(!src){r(null);return}const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
-async function toImage(d,o,mode){try{if(document.fonts&&document.fonts.load){await Promise.all(['800 40px Alexandria','400 20px Alexandria','400 20px Cairo','700 20px Cairo'].map(f=>document.fonts.load(f).catch(()=>0)))}}catch(e){}
+async function toImage(d,o,mode,how){try{if(document.fonts&&document.fonts.load){await Promise.all(['800 40px Alexandria','400 20px Alexandria','400 20px Cairo','700 20px Cairo'].map(f=>document.fonts.load(f).catch(()=>0)))}}catch(e){}
  const W=1080,P=48,IN='#14213d',BR='#a8763e',ST='#f4f2ed',LN='#e6e1d6',GR='#1f7a4d',MU='#6b7280';
  const im1=await loadImg((d.plan||d.hero||{}).src),im2=o.mp&&d.site?await loadImg(d.site.src):null;
  const rows=rowsOf(d,o).slice(0,10);
@@ -245,6 +245,8 @@ async function toImage(d,o,mode){try{if(document.fonts&&document.fonts.load){awa
  const what=mode==='pdf'?'الـ PDF':'الصورة';
  // الموبايل: قايمة المشاركة على طول (واتساب وغيره). لو اتقفلت أو مش متاحة ← بيتحفظ في التنزيلات
  const file=b64ToFile(url.split(',')[1],type,fn);
+ if(how===true)return {url,fn,file};
+ if(how==='save'){saveUrl(url,fn);toast(what+(mode==='pdf'?' اتحفظ':' اتحفظت')+' في التنزيلات');return}
  if(file&&PDF_FILE()&&navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
   if(ok){try{await navigator.share({files:[file],title:fn.replace(/\.\w+$/,'')});toast(what+' اتبعت ✓');return}
    catch(e){saveUrl(url,fn);toast(e&&e.name==='AbortError'?'قفلت المشاركة – '+what+' اتحفظ في التنزيلات':what+' اتحفظ في التنزيلات – ابعته للعميل');return}}}
@@ -267,17 +269,32 @@ const PDF_FILE=()=>{try{return matchMedia('(display-mode: standalone)').matches|
 
 // ---------- 7) الشاشة ----------
 let CUR=null;const OPT={mp:true,all:true,unv:false};
-function render(){const M=document.getElementById('coM');if(!M||!CUR)return;M.querySelector('.co-wrap').innerHTML=sheet(CUR,OPT)}
+function render(){const M=document.getElementById('coM');if(!M||!CUR)return;M.querySelector('.co-wrap').innerHTML=sheet(CUR,OPT);prepSoon()}
+// ===== 📤 ابعت للعميل: الـ PDF بيتجهّز في الخلفية أول ما العرض يفتح، فالدوسة بتفتح قايمة المشاركة على طول =====
+// (الموبايل بيسمح بفتح قايمة المشاركة ثواني بس بعد الدوسة – والتجهيز ممكن ياخد أكتر، فلازم يكون جاهز قبلها)
+let PREP={k:'',job:null,out:null},prepT=0;
+const pkey=()=>CUR?[CUR.proj,CUR.a&&CUR.a.code,CUR.area,CUR.title,CUR.net,JSON.stringify(OPT)].join('|'):'';
+function sendBtn(t){const b=document.querySelector('#coM [data-cosend]');if(b)b.innerHTML=t}
+function prep(){if(!CUR||!PDF_FILE())return;const k=pkey();if(PREP.k===k&&(PREP.job||PREP.out))return;const my={k,job:null,out:null};PREP=my;sendBtn('⏳ بيجهّز…');
+ my.job=toImage(CUR,OPT,'pdf',true).then(o=>{my.job=null;if(PREP!==my)return;my.out=o||null;sendBtn(o?'📤 ابعت للعميل':'📤 ابعت للعميل')}).catch(()=>{my.job=null;if(PREP===my)sendBtn('📤 ابعت للعميل')});return my}
+function prepSoon(){clearTimeout(prepT);prepT=setTimeout(prep,350)}
+function shareOut(o){sendBtn('📤 ابعت للعميل');const ok=(()=>{try{return !!(o.file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[o.file]}))}catch(e){return false}})();
+ if(!ok){saveUrl(o.url,o.fn);toast('الـ PDF اتحفظ في التنزيلات – ابعته للعميل');return}
+ navigator.share({files:[o.file],title:o.fn.replace(/\.\w+$/,'')}).then(()=>toast('اتبعت ✓')).catch(e=>{if(e&&e.name==='AbortError'){toast('قفلت المشاركة – دوس «ابعت» تاني لو عايز');return}saveUrl(o.url,o.fn);toast('مقدرتش أفتح المشاركة – الـ PDF اتحفظ في التنزيلات')})}
+function sendNow(){const k=pkey();if(PREP.k===k&&PREP.out){shareOut(PREP.out);return}   // جاهز ← على طول (جوه نفس الدوسة)
+ const my=PREP.k===k&&PREP.job?PREP:prep();if(!my)return;toast('⏳ ثانية وبيبقى جاهز…');
+ (my.job||Promise.resolve()).then(()=>{if(PREP===my&&my.out){sendBtn('📤 جاهز – دوس تاني للإرسال');const b=document.querySelector('#coM [data-cosend]');if(b){b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),2500)}}})}
 function coOpen(p,a,opt){CUR=coData(p,a,opt);let M=document.getElementById('coM');
  if(!M){M=document.createElement('div');M.id='coM';document.body.appendChild(M);
   M.addEventListener('click',e=>{const t=e.target;if(t===M||t.closest('[data-cox]')){M.style.display='none';document.body.classList.remove('co-open');return}
-   if(t.closest('[data-copdf]')){if(PDF_FILE())toImage(CUR,OPT,'pdf');else coPrint()}if(t.closest('[data-coimg]'))toImage(CUR,OPT);
+   if(t.closest('[data-cosend]')){sendNow();return}
+   if(t.closest('[data-copdf]')){if(PDF_FILE())toImage(CUR,OPT,'pdf','save');else coPrint()}if(t.closest('[data-coimg]'))toImage(CUR,OPT);
    if(t.closest('[data-cocopy]')){const s=text(CUR,OPT);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('اتنسخ – الزقه في الواتساب')).catch(()=>prompt('انسخ الكلام ده:',s))}
    if(t.closest('[data-cowa]')){const ph=(M.querySelector('#coPh').value||'').replace(/\D/g,'');const n=ph?(ph.startsWith('0')?'2'+ph:ph):'';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text(CUR,OPT)),'_blank')}});
   M.addEventListener('change',e=>{const k=e.target.dataset.coopt;if(k){OPT[k]=e.target.checked;render()}})}
  M.innerHTML=`<div class="co-box"><div class="co-bar"><button type="button" class="light" data-cox="1" aria-label="قفل">✕</button><b>عرض للعميل</b>
   ${CUR.site?`<label><input type="checkbox" data-coopt="mp" ${OPT.mp?'checked':''}> الماستر بلان</label>`:''}${CUR.sel?`<label><input type="checkbox" data-coopt="all" ${OPT.all?'checked':''}> كل الأنظمة</label>`:''}
-  <span class="co-acts"><button type="button" class="on" data-copdf="1">📄 PDF</button><button type="button" class="light" data-coimg="1">🖼 صورة</button><button type="button" class="light" data-cocopy="1">📋 نسخ النص</button><input id="coPh" inputmode="tel" placeholder="رقم العميل (اختياري)"><button type="button" class="wa" data-cowa="1">📲 واتساب</button></span></div>
+  <span class="co-acts">${PDF_FILE()?'<button type="button" class="on co-send" data-cosend="1">📤 ابعت للعميل</button><button type="button" class="light" data-copdf="1">📄 حفظ PDF</button>':'<button type="button" class="on" data-copdf="1">📄 PDF</button>'}<button type="button" class="light" data-coimg="1">🖼 صورة</button><button type="button" class="light" data-cocopy="1">📋 نسخ النص</button><input id="coPh" inputmode="tel" placeholder="رقم العميل (اختياري)"><button type="button" class="wa" data-cowa="1">📲 واتساب</button></span></div>
   ${(()=>{const fl=CUR.plans.filter(r=>r.flag);return fl.length?`<div class="co-warn">⚠️ <b>${fl.length===1?'نظام محتاج تأكيد':fl.length+' أنظمة محتاجة تأكيد'}</b> – مستخبّي من العرض لحد ما تتأكد من المطور:${fl.map(r=>`<span>«${E(r.cash?'كاش':r.name)}»: ${E(r.flag)}</span>`).join('')}<label><input type="checkbox" data-coopt="unv" ${OPT.unv?'checked':''}> اعرضه للعميل برضه</label></div>`:''})()}
   <div class="co-wrap"></div></div>`;
  render();M.style.display='flex';document.body.classList.add('co-open')}
@@ -377,6 +394,7 @@ const st=document.createElement('style');st.textContent=`
 .aptsec .apt-g [data-ag] .agx{display:block;font-size:11.5px;font-weight:500;opacity:.8;white-space:nowrap}
 .apt-ga{display:block;color:#92400e;font-size:12px;margin-top:2px}
 #coPrint{display:none}
+.co-send{font-weight:800}.co-send.pulse{animation:coPulse .8s ease-in-out 3}@keyframes coPulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(168,118,62,.25)}}
 .co-warn{margin:8px 12px 0;padding:8px 12px;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;font-size:13px;line-height:1.8;color:#7a4b00}.co-warn span{display:block}.co-warn label{display:inline-flex;gap:6px;align-items:center;margin-top:4px;font-weight:700}
 .plc.plflag{outline:2px dashed #e0a100;outline-offset:-2px}.plfl{background:#fff4d6;color:#7a4b00;font-weight:700;font-size:12px;padding:4px 8px;border-radius:8px;margin-bottom:6px}.plfl small{display:block;font-weight:400}
 .co-dn{margin:6px 0 4px;padding:8px 12px;background:#fdf6ea;border-inline-start:4px solid #a8763e;border-radius:8px;color:#7a5a2e;font-size:13px;line-height:1.7}
