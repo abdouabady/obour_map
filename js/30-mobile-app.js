@@ -207,7 +207,7 @@ try{if(localStorage.getItem('atlas_landing')==='0')localStorage.setItem('atlas_l
  async function ping(){if(!navigator.onLine||Date.now()-last<5*60*1000)return;last=Date.now();
   try{const tok=await A.get('token');if(!tok){location.replace('index.html?lock=1');return}
    const r=await A.rpc('app_ping',{p_token:tok,p_info:await A.info()},10000);
-   if(r&&r.ok===false&&(r.err==='blocked'||r.err==='unknown')){await A.wipe(r.err==='blocked');location.replace('index.html?lock=1&blocked=1');return}
+   if(r&&r.ok===false&&(r.err==='blocked'||r.err==='unknown')){if((await A.get('token'))!==tok)return;/* اتبعت طلب دخول جديد في النص – متمسحوش */if(r.err==='blocked'){await A.wipe(true);location.replace('index.html?lock=1&blocked=1')}else{try{A.report&&A.report('auth','السيرفر مش لاقي الموبايل ده وهو فاتح الأبلكيشن',{})}catch(e){}await A.wipe(false);location.replace('index.html?lock=1&gone=1')}return}
    if(r&&r.ok){try{if(r.code)localStorage.setItem('bousla_code',String(r.code));const w=JSON.parse(localStorage.getItem('bousla_who')||'{}');w.name=r.name||w.name;w.phone=r.phone||w.p;localStorage.setItem('bousla_who',JSON.stringify(w))}catch(e){}
     if(!localStorage.getItem('bousla_profile'))profApply();if(window.bouslaFavSync)bouslaFavSync()}}catch(e){}}
  setTimeout(ping,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});window.addEventListener('online',()=>{last=0;ping()})})();

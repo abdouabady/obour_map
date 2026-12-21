@@ -96,6 +96,7 @@ const ACC=A&&A.on();
 $('#sp').remove();
 let BLK=false;try{BLK=localStorage.getItem('bousla_blocked')==='1'}catch(e){}
 if(BLK||/[?&]blocked=1/.test(location.search))$('#msg').outerHTML='<p class="note">الحساب ده اتقفل. تواصل مع صاحب الأبلكيشن لو محتاج ترجعه.</p>';
+else if(/[?&]gone=1/.test(location.search))$('#msg').innerHTML='الموبايل ده اتشال من قايمة الأجهزة (أو الطلب اترفض)<br>ابعت طلب دخول جديد وهيتفعّل بعد الموافقة';
 else $('#msg').innerHTML=ACC?'سجّل اسمك ورقم موبايلك مرة واحدة بس<br>ودخولك هيتفعّل بعد الموافقة':'اكتب الرقم السري مرة واحدة بس<br>والموبايل هيفتكره بعد كده';
 if(ACC){$('#acc').style.display='block';$('#pwbox').style.display='none';$('#go').textContent='ابعت طلب الدخول';try{const w=JSON.parse(localStorage.getItem('bousla_who')||'null');if(w){$('#nm').value=w.n||'';$('#ph').value=w.p||''}}catch(e){}}
 // ---------- مستني موافقة الأدمن ----------
