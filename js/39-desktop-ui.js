@@ -60,7 +60,7 @@ function actBar(p){const D=document.getElementById('detail');if(!D||D.querySelec
 // ---------- «آخر حاجات فتحتها»: مشاريع ووحدات ----------
 const RK='bousla_recent2';
 function recGet(){try{return JSON.parse(localStorage.getItem(RK)||'[]')}catch(e){return []}}
-function recPut(it){try{let a=recGet().filter(x=>!(x.t===it.t&&x.id===it.id));a.unshift(it);localStorage.setItem(RK,JSON.stringify(a.slice(0,10)))}catch(e){}}
+function recPut(it){try{let a=recGet().filter(x=>!(x.t===it.t&&x.id===it.id));a.unshift(it);localStorage.setItem(RK,JSON.stringify(a.slice(0,10)))}catch(e){}try{window.bouslaRecHook&&bouslaRecHook(it)}catch(e){}/* الهيستوري على الحساب (31-messages.js) */}
 function recAdd(id){recPut({t:'p',id,ts:Date.now()})}
 function recUnit(p,a){recPut({t:'u',id:p.id+'|'+a.k,pid:p.id,k:a.k,lbl:a.lbl,area:a.area||0,price:Math.round(a.price||0),ts:Date.now()})}
 function cov(p){const im=(p.images||[]).find(i=>!/location\./.test(i.src)&&!String(i.src).startsWith('idb:'));return im?String(im.src).replace(/'/g,'%27'):''}

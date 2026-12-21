@@ -74,6 +74,7 @@ async function load(fromLogin){let r;try{r=await A.rpc('admin_list',{p_pass:PASS
  if(!r.ok){sessionStorage.removeItem('bousla_admin');PASS='';loginScreen(fromLogin?'الباسورد غلط':'');return}
  sessionStorage.setItem('bousla_admin',PASS);USERS=r.users||[];$('#rf').style.display=$('#out').style.display='';
  try{const x=await A.rpc('admin_reports',{p_pass:PASS});if(x&&x.ok){REP=x.reports||[];REKEY=+x.need_rekey||0;ROT=x.key_rotated_at}}catch(e){}
+ try{const x=await A.rpc('admin_activity',{p_pass:PASS});if(x&&x.ok)ACT=x.users||[]}catch(e){}
  try{const x=await A.rpc('admin_errors',{p_pass:PASS});if(x&&x.ok){ERRS=x.groups||[];ERR24=+x.last24||0;HEALTH=x.health||null}}catch(e){}
  try{const x=await A.rpc('admin_rollback_list',{p_pass:PASS});if(x&&x.ok)RBL=x.list||[]}catch(e){}
  try{const x=await A.rpc('admin_msgs',{p_pass:PASS});if(x&&x.ok){MSGS=x.msgs||[];PUSHU=new Set(x.push_users||[]);PREADY=!!x.push_ready;MSGOK=true}}catch(e){MSGOK=false}draw()}
@@ -83,6 +84,14 @@ let MSGS=[],PUSHU=new Set(),PREADY=false,MSGOK=false,MSHOW=false;
 let RBL=[],RBC=null,RBOPEN=false,RBERR='';
 // ---------- 🩺 أعطال الأبلكيشن ----------
 let ERRS=[],ERR24=0,EOPEN=false,HEALTH=null;
+// ---------- 📋 نشاط الزملاء: العروض اللي اتبعتت + آخر اللي اتفتح ----------
+let ACT=[],AOPEN=false;const ACH={pdf:'📤 PDF',img:'📤 صورة',wa:'📲 واتساب','pdf-save':'📄 PDF محفوظ','img-save':'🖼 صورة محفوظة',txt:'📋 نص',print:'🖨 طباعة'};
+function actHtml(){if(!ACT.length)return '';const S7=ACT.reduce((n,u)=>n+(+u.sends7||0),0);
+ return `<details class="card" id="actC" ${AOPEN?'open':''}><summary style="cursor:pointer;font-weight:800;font-size:16px">📋 نشاط الزملاء <span class="muted" style="font-weight:400">– ${S7} عرض اتبعت آخر 7 أيام</span></summary>
+ <p class="muted" style="margin:8px 0">العروض اللي كل زميل بعتها للعملاء من «عرض للعميل»، وآخر المشاريع والوحدات اللي فتحها (من كل أجهزته).</p>
+ ${ACT.map(u=>`<div class="dev"><b>#${u.code} ${esc(u.name||'')}</b> <span class="muted">· آخر نشاط ${ago(u.last)} · ${u.sends7||0} عرض و${u.views7||0} فتحة آخر 7 أيام</span>
+  ${(u.sends||[]).length?`<div style="margin-top:6px"><b style="font-size:13px">📤 العروض اللي بعتها:</b><ul style="margin:4px 0;padding-inline-start:18px;font-size:13px">${u.sends.map(x=>{const i=x.item||{};return `<li>${esc(i.proj||'')} ${i.code?'· '+esc(i.code):''} ${i.lbl?'· '+esc(i.lbl):''}${i.net?' · '+Number(i.net).toLocaleString('en-US'):''} <span class="muted">· ${esc(ACH[i.ch]||i.ch||'')} · ${ago(x.at)}${i.plan?' · '+esc(String(i.plan).slice(0,80)):''}</span></li>`}).join('')}</ul></div>`:''}
+  ${(u.views||[]).length?`<div><b style="font-size:13px">🕘 آخر اللي فتحه:</b> <span style="font-size:13px">${u.views.map(v=>{const i=v.item||{};const nm=v.t==='u'?((i.lbl||'وحدة')+(i.area?' '+i.area+'م':'')+' – '+String(v.id).split('|')[0]):String(v.id);return `${esc(nm)} <span class="muted">(${ago(v.at)})</span>`}).join(' · ')}</span></div>`:''}</div>`).join('')}</details>`}
 function healthHtml(){const h=HEALTH;if(!h)return '';const sm=h.summary||{},pr=sm.problems||[];
  return `<div class="card" style="padding:10px 14px;${h.ok?'':'border:2px solid #dc2626'}"><b>${h.ok?'✅':'⛔'} فحص الموقع بعد آخر نشر:</b> ${h.ok?'سليم':'فيه مشكلة'} <span class="muted">· نسخة ${esc(String(h.version||'').slice(0,13))} · ${ago(h.at)}${(sm.notes||[]).length?' · '+esc(sm.notes[0]):''}</span>
  ${pr.length?`<ul style="margin:6px 0 0;padding-inline-start:18px;font-size:13px">${pr.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin:4px 0 0">لو النشرة دي بوّظت حاجة: «↩️ رجوع لنسخة قديمة» تحت، وابعت التفاصيل لـ Claude.</p>`:''}</div>`}
@@ -162,6 +171,7 @@ function draw(){const now=Date.now(),day=86400000;const act=USERS.filter(u=>u.ac
  const pend=[];USERS.forEach(u=>(u.devices||[]).forEach(d=>{if(!d.approved)pend.push({u,d})}));window._pend=pend;const q=Q.trim();const L=USERS.filter(u=>!q||('#'+u.code+' '+u.name+' '+u.phone+' '+(u.note||'')+' '+(u.devices||[]).map(d=>d.model+' '+d.typed_name).join(' ')).includes(q));
  M.innerHTML=`<div class="stats"><div><b>${USERS.length}</b><small>مستخدم</small></div><div><b>${act}</b><small>شغال</small></div><div><b>${d1}</b><small>فتح آخر 24 ساعة</small></div></div>
  ${healthHtml()}
+ ${actHtml()}
  ${errHtml()}
  ${pendHtml()}
  ${repHtml()}
@@ -173,6 +183,7 @@ function draw(){const now=Date.now(),day=86400000;const act=USERS.filter(u=>u.ac
  ${L.map(card).join('')||'<p class="muted" style="text-align:center">مفيش مستخدمين لسه</p>'}`;
  {const t=$('#rsd');if(t)t.onclick=()=>{SHOWDONE=!SHOWDONE;draw()}}
  msgBind();
+ {const d=$('#actC');if(d)d.ontoggle=()=>{AOPEN=d.open}}
  {const d=$('#errC');if(d)d.ontoggle=()=>{EOPEN=d.open}}
  {const d=$('#rbC');if(d)d.ontoggle=()=>{RBOPEN=d.open;if(d.open&&!RBC)rbCommits()};if(d&&d.open&&!RBC&&!RBERR)rbCommits()}
  $('#q').oninput=e=>{Q=e.target.value;const p=e.target.selectionStart;draw();const i=$('#q');i.focus();i.setSelectionRange(p,p)};
@@ -188,7 +199,7 @@ function pendHtml(){const P=[];USERS.forEach(u=>(u.devices||[]).forEach(d=>{if(!
 function card(u){const ds=u.devices||[];const latest=window.APP_BUILD||'';
  return `<div class="card u"><div class="row" style="justify-content:space-between"><div><h3>${u.code?`<span class="chip gr" style="direction:ltr">#${u.code}</span> `:''}${esc(u.name)}${PUSHU.has(u.id)?' <span title="مفعّل الإشعارات">🔔</span>':''} <span class="chip ${u.active?'ok':'no'}">${u.active?'شغال':'مقفول'}</span></h3><div class="ph">${esc(u.phone)}</div>${u.note?`<div class="muted">${esc(u.note)}</div>`:''}</div>
   <div style="text-align:left"><div><b>${ago(u.last_seen)}</b></div><small class="muted">آخر فتح</small></div></div>
-  ${ds.length?ds.map(d=>`<div class="dev"${d.approved?'':' style="background:#fffbeb;border-radius:10px;padding:8px"'}>${d.approved?'':'<span class="chip old">مستني موافقة</span> '}<b>📱 ${esc(d.model||'موبايل غير معروف')}</b> <span class="muted">${esc([d.os,d.kind].filter(Boolean).join(' · '))}</span>${d.typed_name&&d.typed_name!==u.name?` <span class="muted">– كتب اسمه «${esc(d.typed_name)}»</span>`:''}<br>
+  ${ds.length?ds.map(d=>`<div class="dev"${d.approved?'':' style="background:#fffbeb;border-radius:10px;padding:8px"'}>${d.approved?'':'<span class="chip old">مستني موافقة</span> '}${d.auto?'<span class="chip" title="الرقم كان متوافق عليه قبل كده فدخل لوحده">⚡ دخل تلقائي</span> ':''}<b>📱 ${esc(d.model||'موبايل غير معروف')}</b> <span class="muted">${esc([d.os,d.kind].filter(Boolean).join(' · '))}</span>${d.typed_name&&d.typed_name!==u.name?` <span class="muted">– كتب اسمه «${esc(d.typed_name)}»</span>`:''}<br>
    🕒 آخر فتح: <b>${ago(d.last_seen)}</b> <span class="muted">(${dt(d.last_seen)})</span> · فتحه ${d.opens} مرة<br>
    📦 النسخة: ${esc(ver(d.app_version))} ${latest&&d.app_version?(d.app_version===latest?'<span class="chip ok">آخر نسخة</span>':'<span class="chip old">نسخة قديمة</span>'):''} · الأسعار: ${esc(dver(d.data_version))}<br>
    ${d.last_ip?`<span class="muted">🌐 آخر IP: <span style="direction:ltr;display:inline-block">${esc(d.last_ip)}</span> (بيتغير مع النت)</span><br>`:''}<span class="muted">أول دخول ${dt(d.first_seen)}</span> <button class="red" style="padding:3px 10px;font-size:12px" data-rd="${d.id}">شيل الجهاز ده</button></div>`).join(''):'<div class="dev muted">مفيش موبايلات</div>'}

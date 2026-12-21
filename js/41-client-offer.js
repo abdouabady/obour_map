@@ -115,7 +115,7 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  const ok=i=>i&&i.src&&!String(i.src).startsWith('idb:');
  const dev=typeof devName==='function'?devName(p.developer):'';
  return{p,a,u,proj:p.name_ar||'',en:p.name_en||'',dev,place:clean([typeof areaName==='function'?areaName(p.area):'',p.district].filter(Boolean).join(' – ')),
-  title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
+  pid:p.id,title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
   plan:ok(plan)?plan:null,site:site&&ok(site.im)?site.im:null,hero:ok(hero)?hero:null,client:opt.client||'',
   who:{n:(typeof BROKER_NAME!=='undefined'&&BROKER_NAME)||'',t:(typeof BROKER_TEL!=='undefined'&&BROKER_TEL)||''}}}
 
@@ -246,6 +246,8 @@ async function toImage(d,o,mode,how){try{if(document.fonts&&document.fonts.load)
  // الموبايل: قايمة المشاركة على طول (واتساب وغيره). لو اتقفلت أو مش متاحة ← بيتحفظ في التنزيلات
  const file=b64ToFile(url.split(',')[1],type,fn);
  if(how===true)return {url,fn,file};
+ if(how==='both'){try{const pb=mode==='pdf'?url.split(',')[1]:jpgToPdf(url,W,H),ju=mode==='pdf'?c.toDataURL('image/jpeg',0.93):url;
+   return {pdf:{url:'data:application/pdf;base64,'+pb,fn:name+'.pdf',file:b64ToFile(pb,'application/pdf',name+'.pdf')},img:{url:ju,fn:name+'.jpg',file:b64ToFile(ju.split(',')[1],'image/jpeg',name+'.jpg')}}}catch(e){return null}}
  if(how==='save'){saveUrl(url,fn);toast(what+(mode==='pdf'?' اتحفظ':' اتحفظت')+' في التنزيلات');return}
  if(file&&PDF_FILE()&&navigator.canShare&&navigator.share){let ok=false;try{ok=navigator.canShare({files:[file]})}catch(e){}
   if(ok){try{await navigator.share({files:[file],title:fn.replace(/\.\w+$/,'')});toast(what+' اتبعت ✓');return}
@@ -274,29 +276,39 @@ function render(){const M=document.getElementById('coM');if(!M||!CUR)return;M.qu
 // (الموبايل بيسمح بفتح قايمة المشاركة ثواني بس بعد الدوسة – والتجهيز ممكن ياخد أكتر، فلازم يكون جاهز قبلها)
 let PREP={k:'',job:null,out:null},prepT=0;
 const pkey=()=>CUR?[CUR.proj,CUR.a&&CUR.a.code,CUR.area,CUR.title,CUR.net,JSON.stringify(OPT)].join('|'):'';
+const CHN={pdf:'PDF',img:'صورة',wa:'واتساب','pdf-save':'PDF محفوظ','img-save':'صورة محفوظة',txt:'نص',print:'طباعة'};
+function prevLine(){const el=document.querySelector('#coM .co-prev');if(!el||!CUR)return;const L=window.bouslaSentOf?bouslaSentOf(sentId(CUR)):[];
+ if(!L.length){el.innerHTML='';el.style.display='none';return}const x=L[0],d=new Date(x.ts);const dd=d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+ el.style.display='block';el.innerHTML=`📤 بعتّ عرض الوحدة دي قبل كده: <b>${E(dd)}</b>${x.ch?' ('+E(CHN[x.ch]||x.ch)+')':''}${L.length>1?` · ${L.length} مرات`:''}`}
 function sendBtn(t){const b=document.querySelector('#coM [data-cosend]');if(b)b.innerHTML=t}
 function prep(){if(!CUR||!PDF_FILE())return;const k=pkey();if(PREP.k===k&&(PREP.job||PREP.out))return;const my={k,job:null,out:null};PREP=my;sendBtn('⏳ بيجهّز…');
- my.job=toImage(CUR,OPT,'pdf',true).then(o=>{my.job=null;if(PREP!==my)return;my.out=o||null;sendBtn(o?'📤 ابعت للعميل':'📤 ابعت للعميل')}).catch(()=>{my.job=null;if(PREP===my)sendBtn('📤 ابعت للعميل')});return my}
+ my.job=toImage(CUR,OPT,'pdf','both').then(o=>{my.job=null;if(PREP!==my)return;my.out=o||null;sendBtn(o?'📤 ابعت للعميل':'📤 ابعت للعميل')}).catch(()=>{my.job=null;if(PREP===my)sendBtn('📤 ابعت للعميل')});return my}
 function prepSoon(){clearTimeout(prepT);prepT=setTimeout(prep,350)}
-function shareOut(o){sendBtn('📤 ابعت للعميل');const ok=(()=>{try{return !!(o.file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[o.file]}))}catch(e){return false}})();
- if(!ok){saveUrl(o.url,o.fn);toast('الـ PDF اتحفظ في التنزيلات – ابعته للعميل');return}
- navigator.share({files:[o.file],title:o.fn.replace(/\.\w+$/,'')}).then(()=>toast('اتبعت ✓')).catch(e=>{if(e&&e.name==='AbortError'){toast('قفلت المشاركة – دوس «ابعت» تاني لو عايز');return}saveUrl(o.url,o.fn);toast('مقدرتش أفتح المشاركة – الـ PDF اتحفظ في التنزيلات')})}
-function sendNow(){const k=pkey();if(PREP.k===k&&PREP.out){shareOut(PREP.out);return}   // جاهز ← على طول (جوه نفس الدوسة)
+// 📤 سجل العروض اللي اتبعتت (بيتحفظ على الحساب – 31-messages.js)
+function sentId(d){return (d.pid||d.proj)+'|'+(d.a&&d.a.code||((d.area||'')+'م'))}
+function logSent(ch){try{if(!window.bouslaSent||!CUR)return;const R=rowsOf(CUR,OPT);
+ bouslaSent({id:sentId(CUR),pid:CUR.pid,proj:CUR.proj,code:CUR.a&&CUR.a.code||'',lbl:CUR.title,area:CUR.area||0,net:Math.round(CUR.net||0),ch,
+  plan:(CUR.sel?R.filter(r=>r.sel):R).map(r=>r.cash?'كاش':r.name).slice(0,6).join(' · ')})}catch(e){}}
+function shareOut(o,kind){kind=kind||'pdf';sendBtn('📤 ابعت للعميل');const what=kind==='img'?'الصورة':'الـ PDF';const ok=(()=>{try{return !!(o.file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[o.file]}))}catch(e){return false}})();
+ if(!ok){saveUrl(o.url,o.fn);logSent(kind+'-save');toast(what+' اتحفظ في التنزيلات – ابعته للعميل');return}
+ navigator.share({files:[o.file],title:o.fn.replace(/\.\w+$/,'')}).then(()=>{logSent(kind);toast('اتبعت ✓');prevLine()}).catch(e=>{if(e&&e.name==='AbortError'){toast('قفلت المشاركة – دوس تاني لو عايز');return}saveUrl(o.url,o.fn);logSent(kind+'-save');toast('مقدرتش أفتح المشاركة – '+what+' اتحفظ في التنزيلات')})}
+function sendNow(kind){kind=kind||'pdf';const k=pkey();if(PREP.k===k&&PREP.out){shareOut(PREP.out[kind],kind);return}   // جاهز ← على طول (جوه نفس الدوسة)
  const my=PREP.k===k&&PREP.job?PREP:prep();if(!my)return;toast('⏳ ثانية وبيبقى جاهز…');
- (my.job||Promise.resolve()).then(()=>{if(PREP===my&&my.out){sendBtn('📤 جاهز – دوس تاني للإرسال');const b=document.querySelector('#coM [data-cosend]');if(b){b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),2500)}}})}
+ (my.job||Promise.resolve()).then(()=>{if(PREP===my&&my.out){if(kind==='img'){toast('الصورة جاهزة – دوس «🖼 صورة» تاني');return}sendBtn('📤 جاهز – دوس تاني للإرسال');const b=document.querySelector('#coM [data-cosend]');if(b){b.classList.add('pulse');setTimeout(()=>b.classList.remove('pulse'),2500)}}})}
 function coOpen(p,a,opt){CUR=coData(p,a,opt);let M=document.getElementById('coM');
  if(!M){M=document.createElement('div');M.id='coM';document.body.appendChild(M);
   M.addEventListener('click',e=>{const t=e.target;if(t===M||t.closest('[data-cox]')){M.style.display='none';document.body.classList.remove('co-open');return}
    if(t.closest('[data-cosend]')){sendNow();return}
-   if(t.closest('[data-copdf]')){if(PDF_FILE())toImage(CUR,OPT,'pdf','save');else coPrint()}if(t.closest('[data-coimg]'))toImage(CUR,OPT);
-   if(t.closest('[data-cocopy]')){const s=text(CUR,OPT);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast('اتنسخ – الزقه في الواتساب')).catch(()=>prompt('انسخ الكلام ده:',s))}
-   if(t.closest('[data-cowa]')){const ph=(M.querySelector('#coPh').value||'').replace(/\D/g,'');const n=ph?(ph.startsWith('0')?'2'+ph:ph):'';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text(CUR,OPT)),'_blank')}});
+   if(t.closest('[data-copdf]')){if(PDF_FILE())toImage(CUR,OPT,'pdf','save');else coPrint();logSent(PDF_FILE()?'pdf-save':'print')}if(t.closest('[data-coimg]')){if(PDF_FILE())sendNow('img');else{toImage(CUR,OPT,'img','save');logSent('img-save')}}
+   if(t.closest('[data-cocopy]')){const s=text(CUR,OPT);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>{toast('اتنسخ – الزقه في الواتساب');logSent('txt')}).catch(()=>prompt('انسخ الكلام ده:',s))}
+   if(t.closest('[data-cowa]')){const ph=(M.querySelector('#coPh').value||'').replace(/\D/g,'');const n=ph?(ph.startsWith('0')?'2'+ph:ph):'';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text(CUR,OPT)),'_blank');logSent('wa')}});
   M.addEventListener('change',e=>{const k=e.target.dataset.coopt;if(k){OPT[k]=e.target.checked;render()}})}
  M.innerHTML=`<div class="co-box"><div class="co-bar"><button type="button" class="light" data-cox="1" aria-label="قفل">✕</button><b>عرض للعميل</b>
   ${CUR.site?`<label><input type="checkbox" data-coopt="mp" ${OPT.mp?'checked':''}> الماستر بلان</label>`:''}${CUR.sel?`<label><input type="checkbox" data-coopt="all" ${OPT.all?'checked':''}> كل الأنظمة</label>`:''}
   <span class="co-acts">${PDF_FILE()?'<button type="button" class="on co-send" data-cosend="1">📤 ابعت للعميل</button><button type="button" class="light" data-copdf="1">📄 حفظ PDF</button>':'<button type="button" class="on" data-copdf="1">📄 PDF</button>'}<button type="button" class="light" data-coimg="1">🖼 صورة</button><button type="button" class="light" data-cocopy="1">📋 نسخ النص</button><input id="coPh" inputmode="tel" placeholder="رقم العميل (اختياري)"><button type="button" class="wa" data-cowa="1">📲 واتساب</button></span></div>
   ${(()=>{const fl=CUR.plans.filter(r=>r.flag);return fl.length?`<div class="co-warn">⚠️ <b>${fl.length===1?'نظام محتاج تأكيد':fl.length+' أنظمة محتاجة تأكيد'}</b> – مستخبّي من العرض لحد ما تتأكد من المطور:${fl.map(r=>`<span>«${E(r.cash?'كاش':r.name)}»: ${E(r.flag)}</span>`).join('')}<label><input type="checkbox" data-coopt="unv" ${OPT.unv?'checked':''}> اعرضه للعميل برضه</label></div>`:''})()}
-  <div class="co-wrap"></div></div>`;
+  <div class="co-prev"></div>
+  <div class="co-wrap"></div></div>`;prevLine();
  render();M.style.display='flex';document.body.classList.add('co-open')}
 function coPrint(){let c=document.getElementById('coPrint');if(!c){c=document.createElement('div');c.id='coPrint';document.body.appendChild(c)}c.innerHTML=sheet(CUR,OPT);
  document.body.classList.add('co-print');const imgs=[...c.querySelectorAll('img')];
@@ -394,6 +406,7 @@ const st=document.createElement('style');st.textContent=`
 .aptsec .apt-g [data-ag] .agx{display:block;font-size:11.5px;font-weight:500;opacity:.8;white-space:nowrap}
 .apt-ga{display:block;color:#92400e;font-size:12px;margin-top:2px}
 #coPrint{display:none}
+.co-prev{display:none;margin:8px 12px 0;padding:6px 12px;background:#eef6ff;border-radius:10px;font-size:13px;color:#1e3a5f}
 .co-send{font-weight:800}.co-send.pulse{animation:coPulse .8s ease-in-out 3}@keyframes coPulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(168,118,62,.25)}}
 .co-warn{margin:8px 12px 0;padding:8px 12px;background:#fff7e6;border:1px solid #f0c36d;border-radius:10px;font-size:13px;line-height:1.8;color:#7a4b00}.co-warn span{display:block}.co-warn label{display:inline-flex;gap:6px;align-items:center;margin-top:4px;font-weight:700}
 .plc.plflag{outline:2px dashed #e0a100;outline-offset:-2px}.plfl{background:#fff4d6;color:#7a4b00;font-weight:700;font-size:12px;padding:4px 8px;border-radius:8px;margin-bottom:6px}.plfl small{display:block;font-weight:400}

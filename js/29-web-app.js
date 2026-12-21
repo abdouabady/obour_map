@@ -24,10 +24,10 @@ profApply();
    if(r&&r.ok){try{if(r.code)localStorage.setItem('bousla_code',String(r.code));const w=JSON.parse(localStorage.getItem('bousla_who')||'{}');w.name=r.name||w.name;w.phone=r.phone||w.p;localStorage.setItem('bousla_who',JSON.stringify(w))}catch(e){}profApply();if(window.bouslaFavSync)bouslaFavSync()}}catch(e){}}
  setTimeout(ping,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping()});
  if(typeof favSave==='function'&&typeof favAll==='function'){let pulling=false,pushT=0;const DIRTY='bousla_fav_dirty';
-  async function push(){clearTimeout(pushT);if(!navigator.onLine)return;try{const tok=await A.get('token');if(!tok)return;const r=await A.rpc('app_fav_set',{p_token:tok,p_favs:favAll()},10000);if(r&&r.ok)localStorage.removeItem(DIRTY)}catch(e){}}
+  async function push(){clearTimeout(pushT);if(!navigator.onLine)return;try{const tok=await A.get('token');if(!tok)return;const r=window.bouslaFavMerge?await bouslaFavMerge(tok):await A.rpc('app_fav_set',{p_token:tok,p_favs:favAll()},10000);if(r&&r.ok)localStorage.removeItem(DIRTY)}catch(e){}}
   const _fs=favSave;favSave=function(a){_fs(a);if(pulling)return;try{localStorage.setItem(DIRTY,'1')}catch(e){}clearTimeout(pushT);pushT=setTimeout(push,1500)};
   window.bouslaFavSync=async function(){if(!navigator.onLine)return;try{const tok=await A.get('token');if(!tok)return;if(localStorage.getItem(DIRTY)==='1'){await push();return}
-   const r=await A.rpc('app_fav_get',{p_token:tok},10000);if(!r||!r.ok)return;if(r.favs==null){if(favAll().length)await push();return}
+   const r=await A.rpc('app_fav_get',{p_token:tok},10000);if(!r||!r.ok)return;try{localStorage.setItem('bousla_fav_base',JSON.stringify(r.favs||[]))}catch(e){}if(r.favs==null){if(favAll().length)await push();return}
    if(JSON.stringify(r.favs)!==JSON.stringify(favAll())){pulling=true;try{favSave(r.favs)}finally{pulling=false}try{if(typeof favBtnCount==='function')favBtnCount()}catch(e){}}}catch(e){}}}
  if(window.crypto&&crypto.subtle){const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   async function chk(){if(!navigator.onLine)return;try{const key=await A.get('key');if(!key||!(await A.get('token')))return;const C=await (await fetch('crypt.json?t='+Date.now(),{cache:'no-store'})).json();if(!C||!C.check)return;

@@ -130,3 +130,40 @@ setTimeout(()=>inbox(true),2500);setTimeout(keepAlive,6000);setTimeout(maybeProm
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>inbox(false),700)});
 window.addEventListener('online',()=>inbox(true));
 })();
+
+// ===== 🕘 الهيستوري + 📤 العروض اللي اتبعتت + ⭐ دمج المفضلة – كله على الحساب =====
+// آخر اللي اتفتح بيتسجل على السيرفر لكل رقم وبيرجع على أي موبايل/كمبيوتر بنفس الرقم، وعبده بيشوفه في لوحة الأدمن.
+(function(){const A=window.BouslaAuth;if(!A||!A.on||!A.on())return;
+ const QK='bousla_histq',RK='bousla_recent2',SK='bousla_sent',BK='bousla_fav_base';
+ const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
+ const S=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ let fT=0,busy=false;
+ function add(it){const a=J(QK,[]);a.push(it);S(QK,a.slice(-200));clearTimeout(fT);fT=setTimeout(flush,15000)}
+ async function flush(){clearTimeout(fT);if(busy){fT=setTimeout(flush,1500);return}if(!navigator.onLine)return;const a=J(QK,[]);if(!a.length)return;busy=true;
+  try{const tok=await A.get('token');if(!tok)return;const part=a.slice(0,50);const r=await A.rpc('app_hist_push',{p_token:tok,p_items:part},10000);
+   if(r&&r.ok){const rest=J(QK,[]).slice(part.length);S(QK,rest);if(rest.length)fT=setTimeout(flush,1000)}}catch(e){}finally{busy=false}}
+ // من «آخر اللي فتحته» (39-desktop-ui.js)
+ window.bouslaRecHook=it=>{if(it&&it.id)add(Object.assign({},it,{ts:it.ts||Date.now()}))};
+ // عرض اتبعت لعميل (41-client-offer.js)
+ window.bouslaSent=function(info){if(!info||!info.id)return;const it=Object.assign({t:'send',ts:Date.now()},info);
+  const s=J(SK,[]);s.unshift({id:it.id,ts:it.ts,ch:it.ch||'',plan:it.plan||''});S(SK,s.slice(0,150));add(it);flush()};
+ window.bouslaSentOf=id=>J(SK,[]).filter(x=>x.id===id);
+ // من السيرفر: ندمج اللي اتفتح من أجهزة تانية
+ async function pull(){if(!navigator.onLine)return;try{const tok=await A.get('token');if(!tok)return;const r=await A.rpc('app_hist_get',{p_token:tok},10000);if(!r||!r.ok)return;
+   const M=new Map();const put=x=>{const k=x.t+'|'+x.id,o=M.get(k);if(!o||(+x.ts||0)>(+o.ts||0))M.set(k,x)};
+   J(RK,[]).forEach(put);(r.views||[]).forEach(v=>put(Object.assign({},v.item||{},{t:v.t,id:v.id,ts:+v.ts})));
+   S(RK,[...M.values()].sort((a,b)=>(+b.ts||0)-(+a.ts||0)).slice(0,10));
+   const SM=new Map();J(SK,[]).forEach(x=>SM.set(x.id+'|'+x.ts,x));(r.sends||[]).forEach(v=>{const it=v.item||{};const k=v.id+'|'+v.ts;if(!SM.has(k))SM.set(k,{id:v.id,ts:+v.ts,ch:it.ch||'',plan:it.plan||''})});
+   S(SK,[...SM.values()].sort((a,b)=>b.ts-a.ts).slice(0,150))}catch(e){}}
+ // ⭐ المفضلة: نبعت اللي اتضاف واللي اتشال بس، والسيرفر يدمج (موبايلين مع بعض مبيمسحوش بعض)
+ window.bouslaFavMerge=async function(tok){if(typeof favAll!=='function')return null;const base=J(BK,null),loc=favAll();
+  const bm=new Map((base||[]).map(f=>[f.id,JSON.stringify(f)])),lids=new Set(loc.map(f=>f.id));
+  const add=loc.filter(f=>bm.get(f.id)!==JSON.stringify(f)),del=base?base.filter(f=>!lids.has(f.id)).map(f=>f.id):[];
+  const r=await A.rpc('app_fav_merge',{p_token:tok,p_add:add,p_del:del},10000);if(!r||!r.ok)return r;
+  S(BK,r.favs);if(JSON.stringify(favAll())!==JSON.stringify(loc))return {ok:false};   // اتغيرت تاني وهي بتتبعت ← تتبعت الجاية
+  try{localStorage.setItem(typeof FAV_KEY!=='undefined'?FAV_KEY:'atlas_favs',JSON.stringify(r.favs))}catch(e){}
+  try{if(typeof favBtnCount==='function')favBtnCount()}catch(e){}try{const t=document.getElementById('favTab');if(t&&t.offsetParent&&typeof favTabRender==='function')favTabRender()}catch(e){}
+  return {ok:true}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else pull()});
+ window.addEventListener('online',()=>{flush();pull()});window.addEventListener('pagehide',()=>flush());
+ setTimeout(()=>{flush();pull()},4000)})();
