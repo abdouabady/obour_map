@@ -99,14 +99,20 @@ if(BLK||/[?&]blocked=1/.test(location.search))$('#msg').outerHTML='<p class="not
 else $('#msg').innerHTML=ACC?'سجّل اسمك ورقم موبايلك مرة واحدة بس<br>ودخولك هيتفعّل بعد الموافقة':'اكتب الرقم السري مرة واحدة بس<br>والموبايل هيفتكره بعد كده';
 if(ACC){$('#acc').style.display='block';$('#pwbox').style.display='none';$('#go').textContent='ابعت طلب الدخول';try{const w=JSON.parse(localStorage.getItem('bousla_who')||'null');if(w){$('#nm').value=w.n||'';$('#ph').value=w.p||''}}catch(e){}}
 // ---------- مستني موافقة الأدمن ----------
-let pollT=0;
-async function poll(){clearTimeout(pollT);const tok=await A.get('token');if(!tok){showForm();return}
+let pollT=0,polling=null,visOn=false;
+// فحص واحد بس في نفس الوقت (قبل كده كان ممكن كذا فحص يشتغلوا مع بعض، والقديم يمسح مفتاح الطلب الجديد)
+function poll(){if(polling)return polling;polling=poll1().finally(()=>{polling=null});return polling}
+async function poll1(){clearTimeout(pollT);const tok=await A.get('token');if(!tok){showForm();return}
  try{const r=await A.rpc('app_ping',{p_token:tok,p_info:await A.info()},10000);
   if(r&&r.ok&&r.key){const key=await imp(r.key);await putK(key);try{localStorage.removeItem('bousla_blocked');const w=JSON.parse(localStorage.getItem('bousla_who')||'{}');w.name=r.name;localStorage.setItem('bousla_who',JSON.stringify(w))}catch(e){}
    $('#wmsg').innerHTML='✅ تمام – بيفتح…';['#wwa','#wchk','#wre'].forEach(s=>$(s).style.display='none');if(!navigator.serviceWorker.controller&&!(await swReady())){swFail();return}go();return}
   if(r&&r.err==='pending'&&/بيحدّث/.test($('#wmsg').textContent)){$('#wmsg').innerHTML='طلبك اتبعت ✅<br>مستني الموافقة، وأول ما تتم الأبلكيشن هيفتح لوحده.';$('#wwa').style.visibility='';$('#wchk').style.display='';$('#wre').style.display=''}
   if(r&&r.err==='blocked'){await A.wipe(true);location.replace('index.html?blocked=1');return}
-  if(r&&r.err==='unknown'){await A.del('token');$('#wait').style.display='none';showForm('الطلب اترفض أو اتمسح – ابعت طلب جديد');return}}catch(e){}
+  if(r&&r.err==='unknown'){
+   // امسح المفتاح بس لو هو نفس اللي اتسأل عليه – لو اتبعت طلب جديد في النص، سيبه وكمّل عليه
+   if((await A.get('token'))!==tok){pollT=setTimeout(poll,300);return}
+   await A.del('token');try{A.report&&A.report('auth','السيرفر مش لاقي الموبايل ده (اتمسح أو اترفض)',{t:tok.slice(0,6)})}catch(e){}
+   $('#wait').style.display='none';showForm('الطلب اترفض أو اتمسح – ابعت طلب جديد');return}}catch(e){}
  pollT=setTimeout(poll,document.visibilityState==='visible'?5000:20000)}
 function showWait(){$('#f').style.display='none';
  try{if(localStorage.getItem('bousla_code')&&!BLK){const w=$('#wait');$('#wmsg').innerHTML='🔄 بيحدّث بيانات الدخول…<br>ثواني وهيفتح لوحده.';$('#wwa').style.visibility='hidden';$('#wchk').style.display='none';$('#wre').style.display='none'}}catch(e){}$('#msg').style.display='none';$('#wait').style.display='block';
@@ -116,7 +122,7 @@ function showWait(){$('#f').style.display='none';
  $('#wwa').onclick=()=>location.href='https://wa.me/'+tel+'?text='+encodeURIComponent(`أهلاً، أنا ${who.n||''} (${who.p||''})\nسجلت على أبلكيشن بوصلة ومستني موافقتك 🙏`);
  $('#wchk').onclick=()=>{$('#wchk').textContent='بيتأكد…';poll().finally(()=>setTimeout(()=>$('#wchk').textContent='🔄 اتأكدت من الموافقة؟ دوس هنا',800))};
  $('#wre').onclick=async()=>{await A.del('token');clearTimeout(pollT);$('#wait').style.display='none';$('#msg').style.display='';showForm()};
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});poll()}
+ if(!visOn){visOn=true;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&$('#wait').style.display==='block')poll()})}poll()}
 function showForm(msg){$('#f').style.display='block';$('#go').disabled=false;$('#go').textContent=ACC?'ابعت طلب الدخول':'افتح';if(msg)$('#err').textContent=msg;(ACC&&!$('#nm').value?$('#nm'):ACC?$('#ph'):$('#pw')).focus()}
 if(ACC&&await A.get('token')&&!BLK)showWait();else showForm();
 $('#show').onchange=e=>$('#pw').type=e.target.checked?'text':'password';
