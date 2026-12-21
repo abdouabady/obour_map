@@ -136,7 +136,7 @@ $('#f').onsubmit=async e=>{e.preventDefault();$('#err').textContent='';
   try{const r=await A.rpc('app_request',{p_name:n,p_phone:ph,p_info:await A.info()});
    if(!r||!r.ok){const m=r&&r.err;$('#err').textContent=m==='blocked'?'الرقم ده مقفول':m==='input'?'اكتب اسمك ورقم موبايلك صح':m==='busy'?'في طلبات كتير دلوقتي – جرّب كمان شوية':'حصلت مشكلة، جرّب تاني';$('#go').disabled=false;$('#go').textContent='ابعت طلب الدخول';return}
    await A.put('token',r.token);try{localStorage.removeItem('bousla_blocked');localStorage.setItem('bousla_who',JSON.stringify({n,p:ph}))}catch(e){}
-   showWait()}catch(err){$('#err').textContent='مقدرتش أوصل للسيرفر، جرّب تاني';$('#go').disabled=false;$('#go').textContent='ابعت طلب الدخول'}
+   showWait();if(r.auto){$('#wmsg').innerHTML='✅ رقمك متوافق عليه قبل كده – بيفتح…';['#wwa','#wchk','#wre'].forEach(x=>$(x).style.display='none')}}catch(err){$('#err').textContent='مقدرتش أوصل للسيرفر، جرّب تاني';$('#go').disabled=false;$('#go').textContent='ابعت طلب الدخول'}
   return}
  const pw=$('#pw').value.trim();if(!pw)return;$('#go').disabled=true;$('#go').textContent='بيتأكد…';
  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
