@@ -50,6 +50,39 @@ function gsApply(f){goHome();q=f.text;$('#search').value=f.text;const srt=(f.pr[
 // ---------- recently opened projects ----------
 var GS_REC='atlas_recent';
 
+// ---------- بحث بالاستلام: «استلام فوري» · «استلام سنة» · «استلام 3 سنين» · «تسليم 2028» · + «في المنطقة الفلانية» (22/12) ----------
+const DEL_TODAY=new Date();
+function delAr(t){return String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')}
+// نص الاستلام ← قايمة شهور من النهارده (0 = فوري)
+function delMonths(raw){const t=delAr(raw);const R=[];const W={'سنه':1,'سنة':1,'سنتين':2,'سنتين ونص':2.5,'سنه ونص':1.5,'سنة ونص':1.5};
+ if(/فوري|جاهز|rtm|ready|استلام حالي|مستلم/i.test(t))R.push(0);
+ let m;const rx=/(\d+(?:\.\d+)?)\s*(?:[–-]\s*(\d+(?:\.\d+)?)\s*)?(سنين|سنوات|سنه|سنة|شهور|شهر|اشهر|month|year)(\s*ونص)?/gi;
+ while((m=rx.exec(t))){const a=+m[1],b=m[2]?+m[2]:null,u=/شه|month/i.test(m[3])?1:12,h=m[4]?6:0;R.push(Math.round(a*u+h));if(b)R.push(Math.round(b*u+h))}
+ const wrx=/(سنتين ونص|سنه ونص|سنة ونص|سنتين|سنه|سنة)/g;const t2=t.replace(rx,' ');while((m=wrx.exec(t2)))R.push(W[m[1]]*12);
+ const drx=/(?:(\d{1,2})\/)?(?:(\d{1,2})\/)?(20[2-4]\d)/g;while((m=drx.exec(t))){const y=+m[3],mo=m[2]?+m[2]:(m[1]?+m[1]:12);const mm=(y-DEL_TODAY.getFullYear())*12+(mo-1-DEL_TODAY.getMonth());R.push(Math.max(0,mm))}
+ return [...new Set(R)].filter(x=>x>=0&&x<=120).sort((a,b)=>a-b)}
+function delLbl(n){if(n===0)return 'فوري';if(n%12===0){const y=n/12;return y===1?'سنة':y===2?'سنتين':y+' سنين'}if(n%12===6){const y=(n-6)/12;return y===1?'سنة ونص':y===2?'سنتين ونص':y?y+' سنين ونص':'6 شهور'}return n<11?n+' شهور':n+' شهر'}
+const DEL_AREAS=[['new',/العبور الجديده|العبور الجديدة|عبور جديد/],['old',/العبور القديمه|العبور القديمة|عبور قديم/],['new|old',/العبور|عبور/],['capital',/العاصمه|العاصمة|الاداريه|الإدارية/],['mokattam',/المقطم|مقطم/],['zahraa',/زهراء|الزهراء/],['maadi',/المعادي|معادي/],['newcairo',/التجمع|القاهره الجديده|القاهرة الجديدة|الجولدن|جولدن/],['shorouk',/الشروق|شروق/],['nasr',/مدينه نصر|مدينة نصر/],['sheraton',/شيراتون|مصر الجديده|مصر الجديدة/],['october',/اكتوبر|أكتوبر|زايد/]];
+function gsDelQ(raw){const t=delAr(raw).trim();const m=t.match(/^(?:.*?\s)?(?:استلام|تسليم|تسلم|ستلام)\s+(.+)$/);if(!m)return null;
+ let rest=m[1];let areaIds=null,areaTxt='';
+ const ai=rest.search(/\s(?:في|ف|بـ?|منطقه|منطقة)\s/);let place='';if(ai>=0){place=rest.slice(ai).replace(/^\s*(?:في|ف|بـ?|منطقه|منطقة)\s+/,'').trim();rest=rest.slice(0,ai)}
+ else{for(const [id,rx] of DEL_AREAS){const mm=rest.match(rx);if(mm){place=mm[0];rest=rest.replace(rx,' ');break}}}
+ if(place){for(const [id,rx] of DEL_AREAS){if(rx.test(place)){areaIds=id.split('|');areaTxt=place;break}}if(!areaIds)areaTxt=place}
+ const within=/خلال|لحد|قبل|اقل من|أقل من|بحد اقصي|max/.test(rest);
+ const yr=(rest.match(/(?:^|\s)(20[2-4]\d)(?:\s|$)/)||[])[1];const want=delMonths(rest.replace(/خلال|لحد|قبل|اقل من|أقل من/g,' '));if(!want.length)return null;const q=want[0];
+ const lo=yr?Math.max(0,q-11):null;// سنة بعينها (مثلاً 2028) = أي استلام جوه السنة دي
+ const R=[];DB.projects.forEach(p=>{if(areaIds&&!areaIds.includes(p.area))return;
+  if(!areaIds&&areaTxt&&!qNorm([p.district,p.name_ar,p.name_en].join(' ')).includes(qNorm(areaTxt)))return;
+  let src=p.delivery,M=delMonths(p.delivery),guess=false;
+  if(!M.length){const T=[p.status,(p.highlights||[]).join(' '),p.brief,(p.inventory||[]).map(u=>[u.type,u.note].join(' ')).join(' ')].join(' ');const mm=delAr(T).match(/(?:استلام|تسليم)\s*(?:خلال\s*)?(فوري|\d+(?:\.\d+)?\s*(?:سنين|سنوات|سنه|سنة|شهور|شهر)(?:\s*ونص)?|سنتين ونص|سنه ونص|سنة ونص|سنتين|سنه|سنة)/);if(mm){M=delMonths(mm[1]);src=mm[0];guess=true}}
+  if(!M.length)return;
+  // فوري = فوري بس · غير كده: أقرب استلام من المطلوب (±3 شهور)، ومعاه اللي أقرب منه لو «خلال»
+  let best=null;M.forEach(x=>{const ok=q===0&&!yr?x===0:yr?(within?x<=q:x>=lo&&x<=q):(within?x<=q+3:Math.abs(x-q)<=3);if(ok&&(best==null||Math.abs(x-q)<Math.abs(best-q)))best=x});
+  if(best==null&&q>0&&!within){const e=M.filter(x=>x<q);if(e.length)best=e[e.length-1],R.push({p,src,best,guess,early:1});return}
+  if(best!=null)R.push({p,src,best,guess})});
+ R.sort((a,b)=>(a.early||0)-(b.early||0)||Math.abs(a.best-q)-Math.abs(b.best-q)||(a.guess?1:0)-(b.guess?1:0));
+ return {lbl:`استلام ${yr?(within?'قبل نهاية ':'سنة ')+yr:delLbl(q)}${within&&q&&!yr?' أو أقل':''}${areaTxt?' · '+areaTxt:''}`,R,q}}
+
 // ---------- بحث بالوحدة: بالمساحة (أقرب مساحات) · بجاردن · أرضي · غرفتين/3 غرف بجاردن (22/12) ----------
 function gsUnitQ(raw){let t=String(raw||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
  const gd=/جاردن|جنين[هة]|حديق[هة]|garden/i.test(t);const ground=/ارضي|ground/i.test(t);
@@ -77,7 +110,11 @@ function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').fi
  const show=()=>{act=Math.max(0,items.findIndex(x=>x.k!=='h'));res.innerHTML=items.map((x,i)=>x.k==='h'?`<div class="gsh">${x.h}</div>`:`<div data-i="${i}"${x.k==='p'?` data-href="${encodeURIComponent(x.id)}"`:x.k==='u'?` data-href="${encodeURIComponent(x.id)}/u/${x.area}/${Math.round(x.price)}"`:''} class="${i===act?'act':''}${x.k==='all'||x.k==='f'?' gsall':''}">${x.h}</div>`).join('');place();res.style.display='block'};
  const draw=()=>{const raw=inp.value.trim(),t=qNorm(raw).trim();
   if(!t){const R=gsRecent();items=[];if(R.length){items.push({k:'h',h:'🕘 آخر مشاريع فتحتها'});R.forEach(id=>items.push(pItem(DB.projects.find(p=>p.id===id))))}
-   items.push({k:'h',h:'💡 جرّب: «تاون هاوس تحت 8 مليون» · «غرفتين بجاردن» · «120 متر» · «عيادة مقدم 300 ألف» · «شقة قسط 25 ألف في الشهر» · «متر تحت 20 ألف»'});show();return}
+   items.push({k:'h',h:'💡 جرّب: «تاون هاوس تحت 8 مليون» · «غرفتين بجاردن» · «120 متر» · «استلام سنة في الشروق» · «عيادة مقدم 300 ألف» · «شقة قسط 25 ألف في الشهر» · «متر تحت 20 ألف»'});show();return}
+  const DQ=gsDelQ(raw);if(DQ){const ex=DQ.R.filter(x=>!x.early),ea=DQ.R.filter(x=>x.early);items=[{k:'h',h:`🔑 ${esc(DQ.lbl)} · ${ex.length} مشروع`}];
+   const row=x=>({k:'p',id:x.p.id,h:`🔑 ${esc(x.p.name_ar)} · <b>${esc(delLbl(x.best))}</b><small>${esc(areaName(x.p.area))}${x.p.district?' · '+esc(x.p.district):''} · الاستلام: ${esc(String(x.src||'').slice(0,60))}${x.guess?' (من كلام في المشروع)':''}</small>`});
+   ex.slice(0,25).forEach(x=>items.push(row(x)));if(ea.length){items.push({k:'h',h:`⏩ استلامهم أقرب من كده (${ea.length})`});ea.slice(0,12).forEach(x=>items.push(row(x)))}
+   if(!DQ.R.length)items.push({k:'h',h:'مفيش مشاريع متسجل لها استلام بالشكل ده.'});show();return}
   const U=gsUnitQ(raw);if(U){items=[{k:'h',h:`🏠 وحدات: ${esc(U.lbl)} · ${U.R.length} وحدة${U.R.length>15?' (أقرب 15)':''}`}];
    U.R.slice(0,15).forEach(({p,a})=>items.push({k:'u',id:p.id,area:a.area,price:a.price,h:`🏠 ${esc(a.lbl)} · <b>${(+a.area).toLocaleString('en',{maximumFractionDigits:2})} م²</b>${+a.garden>0?` <b style="color:#15803d">+ 🌳 ${(+a.garden).toLocaleString('en',{maximumFractionDigits:2})} م² جاردن</b>`:''} · ${fmtM(a.price)}<small>${esc(p.name_ar)} · ${esc(areaName(p.area))}${a.floor?' · الدور '+esc(a.floor):''}${a.code?' · '+esc(a.code):''}</small>`}));
    if(!U.R.length)items.push({k:'h',h:'مفيش وحدات مسجلة بالشكل ده.'});show();return}
