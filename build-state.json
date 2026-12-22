@@ -1,5 +1,5 @@
 {
-"data": "2026-12-22_1430",
+"data": "2026-12-22_1500",
 "files": {
 "assets/7-spot-mall/img-render.jpg": "d45bb8e8ff02edd9f675901c",
 "assets/aahd/img-masterplan-aerial.jpg": "f4ea2116376be88d790de8f5",
@@ -58,7 +58,9 @@
 "assets/clavo-mall/img-plan-shop-42.jpg": "6851c8d43b1da4965387aeff",
 "assets/comuna/img-collage-duplex-283.jpg": "7682fcf500ccc956bfeef880",
 "assets/comuna/img-duplex-d-129-masterplan.jpg": "b23da9fcec0184624c45f935",
+"assets/comuna/img-plan-113-type-d.jpg": "4a49856f5ef3dd86a00163b1",
 "assets/comuna/img-plan-136-garden-42.jpg": "b3f7039460dff3cbe6214e5f",
+"assets/comuna/img-plan-145-type-e-co46-101.jpg": "f3115b1c32c8e7f26d1e88bb",
 "assets/comuna/img-plan-189-4bed.jpg": "c5b16d48a9cf8a8416a0307e",
 "assets/comuna/img-plan-73.jpg": "b1df5add6f1174919708fd23",
 "assets/comuna/img-plan-duplex-d-129.jpg": "58b1160146e7b9ce3b0d829b",
@@ -451,6 +453,7 @@
 "assets/viale/img-masterplan-district-residence.jpg": "5852eed4fc751d97df247483",
 "assets/viale/img-masterplan-residence.jpg": "b5b0120dbbe3dcdd0b6f633b",
 "assets/viale/img-plan-120-typical.jpg": "0d91fa59e4d2a0ca7995cf7e",
+"assets/viale/img-plan-12c-42-133.jpg": "195d7d6694ca0704cfb85bff",
 "assets/viale/img-plan-a1-101-141.jpg": "135a12e246fcb590436c9e41",
 "assets/viale/img-plan-b3-502-146.jpg": "ab8836db98c669688b3e9c69",
 "assets/viale/img-render-day-corner.jpg": "46a294d8e849a941369532c7",
@@ -503,9 +506,9 @@
 "assets/zone-mall/zone-location.jpg": "98f7cc7cb34f83cfadae30c8",
 "data/favorites.js": "4bf4040ad98df816c950f344",
 "data/map-layers.js": "46f09ae38982d57aeb1a16ba",
-"data/projects.js": "a7cfd6fab3dda956cac69188"
+"data/projects.js": "885838d95ab016acfd588410"
 },
-"h": "f0676dc4193cb615485afb19357ce915118ee4d4",
+"h": "46ca362bbfbdb70c06016c16af0582602209ff85",
 "kid": "3cef2189b573bca1",
-"version": "20261222-1354-f0676dc4"
+"version": "20261222-1404-46ca362b"
 }

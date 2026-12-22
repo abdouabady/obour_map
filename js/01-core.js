@@ -33,6 +33,8 @@ var AREAS=[
  {id:'maadi',name:'المعادي',region:'maadi',rname:'المعادي',col:'#0ca678',b:[[29.94,31.23],[29.99,31.30]]},
  {id:'newcairo',name:'القاهرة الجديدة / التجمع',region:'newcairo',rname:'القاهرة الجديدة',col:'#f59f00',b:[[29.95,31.38],[30.10,31.62]]},
  {id:'shorouk',name:'الشروق',region:'shorouk',rname:'الشروق',col:'#ae3ec9',b:[[30.10,31.58],[30.17,31.68]]},
+ {id:'nasr',name:'مدينة نصر',region:'nasr',rname:'مدينة نصر',col:'#2f9e44',b:[[30.02,31.30],[30.08,31.40]]},
+ {id:'sheraton',name:'شيراتون / مصر الجديدة',region:'sheraton',rname:'شيراتون',col:'#c2255c',b:[[30.08,31.34],[30.13,31.40]]},
  {id:'october',name:'6 أكتوبر / الشيخ زايد',region:'october',rname:'6 أكتوبر وزايد',col:'#5c7cfa',b:[[29.90,30.85],[30.10,31.10]]},
  {id:'other',name:'مناطق تانية',region:'other',rname:'مناطق تانية',col:'#868e96',b:[[29.8,30.8],[30.4,31.9]]}];
 function areaOf(id){return AREAS.find(a=>a.id===id)||AREAS[0]}
