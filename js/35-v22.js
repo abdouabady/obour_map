@@ -1,7 +1,7 @@
 // 35-v22.js — بوصلة 2.2: آخر سعر + تاريخ السعر · سعر قديم للعلم · سعر المتر بعد الخصم · نشاط المطور · عروض من غير تاريخ · رقم النسخة
 // ملف من ملفات الأطلس – بيتحمل بعد 34-price-dates.js. مبيغيرش في البيانات، بيغير طريقة العرض بس.
 (function(){
-window.APP_VER=window.APP_VER||'2.9.2';
+window.APP_VER=window.APP_VER||'2.9.3';
 const MS=864e5;
 const age=d=>typeof pdAge==='function'?pdAge(d):null;
 const money=v=>typeof aptMoney==='function'?aptMoney(v):Math.round(v).toLocaleString('en-US');
@@ -65,6 +65,12 @@ window.verLine=function(){const v=window.DATA_VERSION||'';const vt=v.replace(/^(
  return `الأبلكيشن v${window.APP_VER} · الداتا ${dataNo()} (${vt})`};
 function stamp(){const s=document.getElementById('stats');if(s&&!document.getElementById('verTag')){s.insertAdjacentHTML('afterend',`<div id="verTag" class="vertag" title="رقم نسخة الأبلكيشن ورقم تحديث الداتا">${verLine()}</div>`)}}
 setTimeout(stamp,300);
+// رقم النسخة في آخر الصفحة من تحت (الويب على الكمبيوتر)
+function footStamp(){if(document.getElementById('verFoot'))return;const f=document.createElement('div');f.id='verFoot';f.title='رقم نسخة الأبلكيشن ورقم تحديث الداتا';f.textContent='بوصلة · '+verLine();document.body.appendChild(f)}
+setTimeout(footStamp,350);
+(function(){const c=document.createElement('style');c.textContent=`#verFoot{position:fixed;bottom:6px;left:10px;z-index:3900;font-size:11.5px;color:#475569;background:rgba(255,255,255,.88);border:1px solid #e2e8f0;border-radius:999px;padding:2px 10px;direction:rtl;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+body.dark #verFoot,[data-theme=dark] #verFoot{background:rgba(15,23,42,.85);color:#cbd5e1;border-color:#334155}
+body.mob #verFoot{display:none}@media (max-width:820px){#verFoot{display:none}}@media print{#verFoot{display:none}}`;document.head.appendChild(c)})();
 
 const css=document.createElement('style');css.textContent=`
 .ph{margin:6px 10px 0;border:1px dashed var(--ln,#e2e8f0);border-radius:10px;padding:2px 8px;font-size:12.5px}
