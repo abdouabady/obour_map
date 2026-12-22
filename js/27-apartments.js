@@ -119,3 +119,45 @@ if(typeof COL_DEF_OPEN!=='undefined')COL_DEF_OPEN.add('🏠 الشقق والأ�
 // فتح شقة من المفضلة: نروح على كارتها ونفتح أنظمتها
 function aptFocusOn(p,area,price){const L=aptList(p);const a=L.find(x=>x.area&&Math.abs(x.area-area)<0.6&&Math.abs(x.price-price)<3)||L.find(x=>x.area&&Math.abs(x.area-area)<0.6&&x.priceAfter&&Math.abs(x.priceAfter-price)<3);if(!a)return;
  aptFocus[p.id]=a.k;aptSel[p.id]=a.br;setTimeout(()=>{aptRerender(p);const c=$('#detail').querySelector(`.apt[data-ak="${CSS.escape(a.k)}"]`);if(c){c.classList.add('apt-focus');for(let d=c.parentElement.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;const det=c.querySelector('details.apt-pl');if(det)det.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}},120)}
+
+// ---------- 🗗 افتح في تاب جديدة (كليك يمين «Open in new tab» · كليك الوسط · Ctrl+كليك) ----------
+// اللينك: #<المشروع> أو #<المشروع>/u/<المساحة>/<السعر> أو #<المشروع>/k/<مفتاح الكارت>
+function ntUrl(h){return location.pathname+location.search+'#'+h}
+function ntHref(el){
+ let h=el.closest('#gsRes [data-href]');if(h)return h.dataset.href;
+ h=el.closest('#detail .apt[data-ak]');if(h&&sel){const a=h.dataset.aa,pr=h.dataset.ap;return encodeURIComponent(sel)+(a&&pr?`/u/${a}/${pr}`:'/k/'+encodeURIComponent(h.dataset.ak))+(typeof secSel!=='undefined'&&secSel[sel]?'/'+secSel[sel]:'')}
+ h=el.closest('.bc[data-bpid]');if(h)return encodeURIComponent(h.dataset.bpid)+(h.dataset.bar&&h.dataset.bpr?`/u/${h.dataset.bar}/${h.dataset.bpr}`:'');
+ h=el.closest('[data-fvo]');if(h&&typeof favAll==='function'){const f=favAll().find(z=>z.id===h.dataset.fvo);if(f)return encodeURIComponent(f.pid)+(f.area&&f.price?`/u/${f.area}/${Math.round(f.price)}`:'')+(f.cat?'/'+f.cat:'')}
+ h=el.closest('[data-ru]');if(h&&typeof recGet==='function'){const it=recGet().find(z=>z.id===h.dataset.ru);if(it&&it.pid)return encodeURIComponent(it.pid)+(it.k?'/k/'+encodeURIComponent(it.k):'')}
+ h=el.closest('#list .card[data-id]');if(h)return encodeURIComponent(h.dataset.id);
+ return ''}
+(function(){
+ // الزرار والحاجات اللي جوه الكارت تفضل شغالة زي ما هي
+ const skip=el=>el.closest('button,input,select,textarea,summary,label,.eye,.cmp,[data-aimg],details.apt-pl,a:not(.nt-a)');
+ let ov=null;const drop=()=>{if(ov){ov.remove();ov=null}};
+ // كليك يمين: بنحط لينك شفاف فوق الكارت لحظة الكليك، فالمتصفح يطلّع قايمة اللينك (Open link in new tab)
+ document.addEventListener('pointerdown',e=>{if(e.target.classList&&e.target.classList.contains('nt-a'))return;drop();if(e.button!==2||e.pointerType==='touch')return;
+  if(skip(e.target))return;const h=ntHref(e.target);if(!h)return;
+  const host=e.target.closest('#gsRes [data-href],.apt-i,.bc,[data-fvo],[data-ru],#list .card')||e.target;const r=host.getBoundingClientRect();
+  ov=document.createElement('a');ov.className='nt-a';ov.href=ntUrl(h);ov.target='_blank';ov.rel='noopener';
+  ov.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:2147483000;background:transparent;display:block`;
+  ov.addEventListener('click',ev=>{ev.preventDefault();drop();const u=document.elementFromPoint(ev.clientX,ev.clientY);if(u)u.click()});document.body.appendChild(ov);ov._x=e.clientX;ov._y=e.clientY},true);
+ document.addEventListener('pointermove',e=>{if(ov&&Math.hypot(e.clientX-ov._x,e.clientY-ov._y)>6)drop()},true);
+ ['scroll','keydown'].forEach(t=>addEventListener(t,drop,true));addEventListener('blur',e=>{if(e.target===window)drop()});
+ document.addEventListener('contextmenu',e=>{if(ov&&e.target===ov)setTimeout(drop,400)},true);
+ // كليك الوسط و Ctrl/⌘+كليك
+ const open=(e,h)=>{e.preventDefault();e.stopPropagation();window.open(ntUrl(h),'_blank','noopener')};
+ document.addEventListener('auxclick',e=>{if(e.button!==1||skip(e.target))return;const h=ntHref(e.target);if(h)open(e,h)},true);
+ document.addEventListener('mousedown',e=>{if(e.button===1&&!skip(e.target)&&ntHref(e.target))e.preventDefault()},true);
+ document.addEventListener('click',e=>{if(!(e.ctrlKey||e.metaKey)||e.button!==0||skip(e.target))return;const h=ntHref(e.target);if(h)open(e,h)},true);
+ document.addEventListener('mousedown',e=>{if(e.button===0&&(e.ctrlKey||e.metaKey)&&!skip(e.target)&&e.target.closest('#gsRes [data-href]'))e.stopPropagation()},true);
+})();
+// فتح اللينك: المشروع + الوحدة نفسها
+function ntRoute(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;const m=h.match(/^([^/]+)\/(u|k)\/([^/]+)(?:\/([^/]+))?(?:\/([rc]))?$/);if(!m){/* #مشروع بس: نعيد فتحه بعد ما كل الأجزاء تتحمل (07 بيفتحه بدري قبل قسم الشقق) */if(DB.projects.some(p=>p.id===h)){const L=document.getElementById('landing');if(L)L.style.display='none';openProject(h,true)}return}
+ const p=DB.projects.find(x=>x.id===m[1]);if(!p)return;const L=document.getElementById('landing');if(L)L.style.display='none';
+ let cat=m[2]==='u'?m[5]:m[4];if(cat&&typeof secSel!=='undefined')secSel[p.id]=cat;
+ const find=()=>{const A=aptList(p);return m[2]==='k'?A.find(a=>a.k===m[3]):A.find(a=>a.area&&Math.abs(a.area-(+m[3]))<0.6&&(Math.abs(a.price-(+m[4]))<3||(a.priceAfter&&Math.abs(a.priceAfter-(+m[4]))<3)))};
+ if(!cat&&typeof secBoth==='function'&&secBoth(p)){for(const c of ['r','c']){secSel[p.id]=c;if(find())break}}
+ openProject(p.id,true);const a=find();if(!a){toast&&toast('الوحدة دي مبقتش في الأسعار – ده المشروع');return}
+ setTimeout(()=>aptFocusOn(p,a.area,a.price),450)}
+if(document.readyState==='complete')setTimeout(ntRoute,300);else addEventListener('load',()=>setTimeout(ntRoute,300));

@@ -74,7 +74,7 @@ function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').fi
  const inp=box.querySelector('#gsQ'),res=box.querySelector('#gsRes');let act=0,items=[];
  const place=()=>{const r=inp.getBoundingClientRect();res.style.top=(r.bottom+6)+'px';res.style.width=Math.max(r.width,320)+'px';res.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,320)-8))+'px'};
  const pItem=p=>({k:'p',id:p.id,h:`📍 ${esc(p.name_ar)}${p.name_en?' <span class="gsen">'+esc(p.name_en)+'</span>':''}<small>${esc(devName(p.developer))} · ${areaName(p.area)}</small>`});
- const show=()=>{act=Math.max(0,items.findIndex(x=>x.k!=='h'));res.innerHTML=items.map((x,i)=>x.k==='h'?`<div class="gsh">${x.h}</div>`:`<div data-i="${i}" class="${i===act?'act':''}${x.k==='all'||x.k==='f'?' gsall':''}">${x.h}</div>`).join('');place();res.style.display='block'};
+ const show=()=>{act=Math.max(0,items.findIndex(x=>x.k!=='h'));res.innerHTML=items.map((x,i)=>x.k==='h'?`<div class="gsh">${x.h}</div>`:`<div data-i="${i}"${x.k==='p'?` data-href="${encodeURIComponent(x.id)}"`:x.k==='u'?` data-href="${encodeURIComponent(x.id)}/u/${x.area}/${Math.round(x.price)}"`:''} class="${i===act?'act':''}${x.k==='all'||x.k==='f'?' gsall':''}">${x.h}</div>`).join('');place();res.style.display='block'};
  const draw=()=>{const raw=inp.value.trim(),t=qNorm(raw).trim();
   if(!t){const R=gsRecent();items=[];if(R.length){items.push({k:'h',h:'🕘 آخر مشاريع فتحتها'});R.forEach(id=>items.push(pItem(DB.projects.find(p=>p.id===id))))}
    items.push({k:'h',h:'💡 جرّب: «تاون هاوس تحت 8 مليون» · «غرفتين بجاردن» · «120 متر» · «عيادة مقدم 300 ألف» · «شقة قسط 25 ألف في الشهر» · «متر تحت 20 ألف»'});show();return}
@@ -111,7 +111,7 @@ function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').fi
  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;{const st=e.key==='ArrowDown'?1:-1;let k=act;for(let j=0;j<items.length;j++){k=(k+st+items.length)%items.length;if(items[k].k!=='h')break}act=k}res.querySelectorAll('div[data-i]').forEach((d,i)=>d.classList.toggle('act',i===act));const a=res.querySelector('.act');if(a)a.scrollIntoView({block:'nearest'});e.preventDefault()}
   else if(e.key==='Enter'){e.preventDefault();if(!items.length)return;pick(act)}
   else if(e.key==='Escape'){e.stopPropagation();if(inp.value){inp.value='';res.style.display='none'}else inp.blur()}});
- res.addEventListener('mousedown',e=>{const d=e.target.closest('div[data-i]');if(d){e.preventDefault();pick(+d.dataset.i)}});
+ res.addEventListener('mousedown',e=>{const d=e.target.closest('div[data-i]');if(d){e.preventDefault();if(e.button!==0||e.ctrlKey||e.metaKey)return;pick(+d.dataset.i)}});
  document.addEventListener('mousedown',e=>{if(!box.contains(e.target))res.style.display='none'});
  addEventListener('resize',()=>{if(res.style.display==='block')place()});addEventListener('scroll',()=>{if(res.style.display==='block')place()},true);
  // "/" or Ctrl+K focuses the search from anywhere
