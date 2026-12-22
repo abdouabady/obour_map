@@ -289,3 +289,5 @@ body:not(.pageMode) #list.v-gallery .card .num{top:100px}
 .aptsec .apt-gdbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-size:14px;font-weight:600;line-height:1.5}
 .aptsec .apt-gdbar b{font-size:17px;color:#15803d}
 .aptsec .apt-gdbar span{font-weight:500;font-size:12.5px;color:#166534}
+.aptsec .apt-g .apt-ggd{background:#dcfce7;border-color:#86efac;color:#14532d}.aptsec .apt-g .apt-ggd.on{background:#15803d;color:#fff;border-color:#15803d}
+.aptsec .apt.apt-focus{scroll-margin-top:150px}

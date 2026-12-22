@@ -49,6 +49,21 @@ function gsApply(f){goHome();q=f.text;$('#search').value=f.text;const srt=(f.pr[
  refresh();const n=filtered().length;toast(n?`${n} مشروع: ${gsDesc(f)}`:`مفيش نتايج: ${gsDesc(f)}`)}
 // ---------- recently opened projects ----------
 var GS_REC='atlas_recent';
+
+// ---------- بحث بالوحدة: بالمساحة (أقرب مساحات) · بجاردن · أرضي · غرفتين/3 غرف بجاردن (22/12) ----------
+function gsUnitQ(raw){let t=String(raw||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+ const gd=/جاردن|جنين[هة]|حديق[هة]|garden/i.test(t);const ground=/ارضي|ground/i.test(t);
+ let br='';const m=t.match(/(\d)\s*(?:غرف|غرفه|نوم|bed)/i);if(m)br=+m[1]>=5?'5':m[1];else if(/غرفتين/.test(t))br='2';else if(/(?:^|\s)غرفه(?:\s|$)|غرفه نوم واحده|غرفه واحده/.test(t))br='1';else if(/ستوديو|studio/i.test(t))br='studio';
+ let area=null;const a1=t.match(/(?:مساحه|مساحة|بمساحه)\s*(\d{2,4}(?:\.\d+)?)/)||t.match(/(?:^|\s)(\d{2,4}(?:\.\d+)?)\s*(?:م²|م2|متر|م(?:\s|$)|m2|sqm)/i)||(/^\d{2,3}(?:\.\d+)?$/.test(t)?[0,t]:null);
+ if(a1){const v=parseFloat(a1[1]);if(v>=25&&v<=1500)area=v}
+ if(!gd&&!ground&&area==null)return null;
+ const R=[];DB.projects.forEach(p=>{let L;try{L=aptList(p)}catch(e){return}L.forEach(a=>{if(!a.area||!(a.price>0)||a.est)return;
+  const isG=+a.garden>0;const isGr=isG||/ارضي|أرضي|ground/i.test([a.floor,a.lbl].join(' '));
+  if(gd&&!isG)return;if(ground&&(!isGr||/روف|roof|اخير|أخير/i.test(String(a.floor||'')+' '+a.lbl)))return;if(br&&a.br!==br)return;if(!br&&(gd||ground)&&/shop|office|clinic|pharm/.test(a.br))return;
+  R.push({p,a,d:area!=null?Math.abs(a.area-area):0})})});
+ R.sort((x,y)=>x.d-y.d||(gd&&area==null?(+y.a.garden)-(+x.a.garden):0)||x.a.price-y.a.price);
+ const lbl=[br?aptGName(br):'',ground?'أرضي':'',gd?'بجاردن':'',area!=null?`أقرب مساحة لـ ${area} م²`:''].filter(Boolean).join(' · ');
+ return {lbl,R,area}}
 function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').filter(id=>DB.projects.some(p=>p.id===id))}catch(e){return []}}
 (function(){const _op=openProject;openProject=function(id){const r=_op.apply(this,arguments);try{if(DB.projects.some(p=>p.id===id)){const a=gsRecent().filter(x=>x!==id);a.unshift(id);localStorage.setItem(GS_REC,JSON.stringify(a.slice(0,6)))}}catch(e){}return r}})();
 
@@ -62,7 +77,10 @@ function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').fi
  const show=()=>{act=Math.max(0,items.findIndex(x=>x.k!=='h'));res.innerHTML=items.map((x,i)=>x.k==='h'?`<div class="gsh">${x.h}</div>`:`<div data-i="${i}" class="${i===act?'act':''}${x.k==='all'||x.k==='f'?' gsall':''}">${x.h}</div>`).join('');place();res.style.display='block'};
  const draw=()=>{const raw=inp.value.trim(),t=qNorm(raw).trim();
   if(!t){const R=gsRecent();items=[];if(R.length){items.push({k:'h',h:'🕘 آخر مشاريع فتحتها'});R.forEach(id=>items.push(pItem(DB.projects.find(p=>p.id===id))))}
-   items.push({k:'h',h:'💡 جرّب: «تاون هاوس تحت 8 مليون» · «عيادة مقدم 300 ألف» · «شقة قسط 25 ألف في الشهر» · «متر تحت 20 ألف»'});show();return}
+   items.push({k:'h',h:'💡 جرّب: «تاون هاوس تحت 8 مليون» · «غرفتين بجاردن» · «120 متر» · «عيادة مقدم 300 ألف» · «شقة قسط 25 ألف في الشهر» · «متر تحت 20 ألف»'});show();return}
+  const U=gsUnitQ(raw);if(U){items=[{k:'h',h:`🏠 وحدات: ${esc(U.lbl)} · ${U.R.length} وحدة${U.R.length>15?' (أقرب 15)':''}`}];
+   U.R.slice(0,15).forEach(({p,a})=>items.push({k:'u',id:p.id,area:a.area,price:a.price,h:`🏠 ${esc(a.lbl)} · <b>${(+a.area).toLocaleString('en',{maximumFractionDigits:2})} م²</b>${+a.garden>0?` <b style="color:#15803d">+ 🌳 ${(+a.garden).toLocaleString('en',{maximumFractionDigits:2})} م² جاردن</b>`:''} · ${fmtM(a.price)}<small>${esc(p.name_ar)} · ${esc(areaName(p.area))}${a.floor?' · الدور '+esc(a.floor):''}${a.code?' · '+esc(a.code):''}</small>`}));
+   if(!U.R.length)items.push({k:'h',h:'مفيش وحدات مسجلة بالشكل ده.'});show();return}
   const f=gsParse(raw);
   if(f){const L_=gsWith(f,()=>filtered());const d=gsDesc(f);items=[{k:'f',f,h:`🔍 ${f.text?'«'+esc(f.text)+'» · ':''}${esc(d)}<small>اعرض النتايج في القايمة · ${L_.length} مشروع</small>`}];
    L_.slice(0,10).forEach(p=>{const it=pItem(p);const bf=p._bf&&p._bf.top;const pi=p._pi||{};const extra=bf?`${bf.r.a?bf.r.a+' م² · ':''}${fmt(bf.r.pr)} · مقدم ${fmt(bf.down)}${bf.month?' · '+fmt(bf.month)+' شهري':''}`:pi.pr?('من '+fmtM(pi.pr[0])+(pi.ppm?' · المتر من '+fmt(pi.ppm[0]):'')):'';if(extra)it.h=it.h.replace('</small>',' · '+esc(extra)+'</small>');items.push(it)});
@@ -85,6 +103,7 @@ function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').fi
   const qm=document.getElementById('qModal');if(qm&&getComputedStyle(qm).display!=='none'){const has=(($('#qPrice').value||'').trim()||($('#qClient').value||'').trim()||$('#qArea').value);if(has&&!confirm('عرض السعر مفتوح وفيه بيانات. تقفله وتروح للنتيجة؟'))return;qm.style.display='none'}
   const lp=document.getElementById('landing');if(lp)lp.style.display='none';
   if(x.k==='p'){inp.value='';openProject(x.id,true)}
+  else if(x.k==='u'){inp.value='';const p=DB.projects.find(z=>z.id===x.id);openProject(x.id,true);if(p&&typeof aptFocusOn==='function')setTimeout(()=>aptFocusOn(p,x.area,x.price),450)}
   else if(x.k==='d'){inp.value='';openDev(x.id)}
   else if(x.k==='f'){inp.value='';gsApply(x.f)}
   else{goHome();q=x.v;$('#search').value=x.v;refresh();const n=filtered().length;toast(n?`${n} نتيجة لـ «${x.v}»`:`مفيش نتايج لـ «${x.v}»`);inp.value=''}};

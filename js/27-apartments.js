@@ -88,15 +88,15 @@ function aptCard(p,a){const im=aptImg(p,a);const fo={pid:p.id,lbl:a.lbl,area:a.a
 function aptHtml(p){const L=aptList(p);const OF=(p.offers||[]).filter(o=>inSec(p,o,o.text));const act=OF.filter(o=>!(o.until&&o.until<today));
  const TX=(p.payment||[]).filter(t=>inSec(p,null,t)),UN=(p.units||[]).filter(u=>inSec(p,u,u.type));
  if(!L.length&&!act.length&&!TX.length&&!UN.length)return '';
- const groups=APT_GROUPS.map(g=>[g[0],g[1],L.filter(a=>a.br===g[0]).length]).filter(g=>g[2]);const cur=aptSel[p.id]&&groups.some(g=>g[0]===aptSel[p.id])?aptSel[p.id]:'';
- const sk=aptSort[p.id]||'price';const sorter={price:(a,b)=>a.price-b.price,area:(a,b)=>(a.area||1e9)-(b.area||1e9),ppm:(a,b)=>(a.ppm||1e12)-(b.ppm||1e12)}[sk];
- const show=L.filter(a=>!cur||a.br===cur).sort((a,b)=>(a.est?1:0)-(b.est?1:0)||sorter(a,b));
+ const groups=APT_GROUPS.map(g=>[g[0],g[1],L.filter(a=>a.br===g[0]).length]).filter(g=>g[2]);const nGd=L.filter(a=>+a.garden>0).length;const cur=aptSel[p.id]==='__gd'&&nGd?'__gd':aptSel[p.id]&&groups.some(g=>g[0]===aptSel[p.id])?aptSel[p.id]:'';
+ const sk=aptSort[p.id]||'price';const sorter={price:(a,b)=>a.price-b.price,area:(a,b)=>(a.area||1e9)-(b.area||1e9),ppm:(a,b)=>(a.ppm||1e12)-(b.ppm||1e12),garden:(a,b)=>(+b.garden||0)-(+a.garden||0)||a.price-b.price}[sk]||((a,b)=>a.price-b.price);
+ const show=L.filter(a=>!cur||(cur==='__gd'?+a.garden>0:a.br===cur)).sort((a,b)=>(a.est?1:0)-(b.est?1:0)||sorter(a,b));
  const grpOrder=cur?[[cur]]:groups;
  return `<div class="sec aptsec"><h3>🏠 الشقق والأسعار${L.length?` <small class="muted">(${L.length})</small>`:''}</h3>
  ${act.length?`<div class="apt-of">${act.map(o=>`<span>🎁 ${esc(o.text)}${o.until?` <small>(لحد ${esc(o.until)})</small>`:''}</span>`).join('')}</div>`:''}
- ${L.length?`<div class="apt-bar"><div class="apt-g"><span class="${cur?'':'on'}" data-ag="">الكل <i>${L.length}</i></span>${groups.map(g=>`<span class="${cur===g[0]?'on':''}" data-ag="${g[0]}">${g[1]} <i>${g[2]}</i></span>`).join('')}</div>
-  <label class="apt-s">رتّب: <select data-as="1">${[['price','الأرخص'],['area','المساحة'],['ppm','سعر المتر']].map(([v,t])=>`<option value="${v}" ${sk===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
- ${(cur?[[cur,aptGName(cur)]]:groups).map(([g,name])=>{const A=show.filter(a=>a.br===g);if(!A.length)return '';const mn=Math.min(...A.map(a=>a.price));
+ ${L.length?`<div class="apt-bar"><div class="apt-g"><span class="${cur?'':'on'}" data-ag="">الكل <i>${L.length}</i></span>${groups.map(g=>`<span class="${cur===g[0]?'on':''}" data-ag="${g[0]}">${g[1]} <i>${g[2]}</i></span>`).join('')}${nGd?`<span class="apt-ggd ${cur==='__gd'?'on':''}" data-ag="__gd">🌳 بجاردن <i>${nGd}</i></span>`:''}</div>
+  <label class="apt-s">رتّب: <select data-as="1">${[['price','الأرخص'],['area','المساحة'],['ppm','سعر المتر']].concat(nGd?[['garden','الجاردن الأكبر']]:[]).map(([v,t])=>`<option value="${v}" ${sk===v?'selected':''}>${t}</option>`).join('')}</select></label></div>
+ ${(cur==='__gd'?[['__gd','🌳 وحدات بجاردن']]:cur?[[cur,aptGName(cur)]]:groups).map(([g,name])=>{const A=g==='__gd'?show:show.filter(a=>a.br===g);if(!A.length)return '';const mn=Math.min(...A.map(a=>a.price));
   return `<div class="apt-grp"><h4>${esc(name)} <small>${A.length} · من ${aptMoney(mn)}</small></h4>${A.map(a=>aptCard(p,a)).join('')}</div>`}).join('')}`:'<p class="muted">مفيش شقق بسعر ومساحة متسجلة لسه.</p>'}
  ${TX.length||UN.length?`<details class="updet apt-raw"><summary>📄 زي ما المطور كاتبها (الأنظمة ${TX.length} · الأسعار ${UN.length})</summary>${UN.length?`<div class="scroll"><table class="uptbl"><tr><th>النوع</th><th>المساحات</th><th>السعر</th><th>ملاحظة</th></tr>${UN.map(u=>`<tr><td>${esc(u.type||'')}</td><td>${esc(u.area||'—')}</td><td>${esc(u.price||'—')}</td><td>${esc(u.notes||'')}</td></tr>`).join('')}</table></div>`:''}${TX.length?`<ul>${TX.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}</details>`:''}</div>`}
 
@@ -118,4 +118,4 @@ if(typeof COL_DEF_OPEN!=='undefined')COL_DEF_OPEN.add('🏠 الشقق والأ�
 
 // فتح شقة من المفضلة: نروح على كارتها ونفتح أنظمتها
 function aptFocusOn(p,area,price){const L=aptList(p);const a=L.find(x=>x.area&&Math.abs(x.area-area)<0.6&&Math.abs(x.price-price)<3)||L.find(x=>x.area&&Math.abs(x.area-area)<0.6&&x.priceAfter&&Math.abs(x.priceAfter-price)<3);if(!a)return;
- aptFocus[p.id]=a.k;aptSel[p.id]=a.br;setTimeout(()=>{aptRerender(p);const c=$('#detail').querySelector(`.apt[data-ak="${CSS.escape(a.k)}"]`);if(c){c.classList.add('apt-focus');const det=c.querySelector('details.apt-pl');if(det)det.open=true;c.scrollIntoView({behavior:'smooth',block:'center'})}},120)}
+ aptFocus[p.id]=a.k;aptSel[p.id]=a.br;setTimeout(()=>{aptRerender(p);const c=$('#detail').querySelector(`.apt[data-ak="${CSS.escape(a.k)}"]`);if(c){c.classList.add('apt-focus');for(let d=c.parentElement.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;const det=c.querySelector('details.apt-pl');if(det)det.open=true;c.scrollIntoView({behavior:'smooth',block:'start'})}},120)}
