@@ -62,6 +62,10 @@ function delMonths(raw){const t=delAr(raw);const R=[];const W={'سنه':1,'سن�
  const drx=/(?:(\d{1,2})\/)?(?:(\d{1,2})\/)?(20[2-4]\d)/g;while((m=drx.exec(t))){const y=+m[3],mo=m[2]?+m[2]:(m[1]?+m[1]:12);const mm=(y-DEL_TODAY.getFullYear())*12+(mo-1-DEL_TODAY.getMonth());R.push(Math.max(0,mm))}
  return [...new Set(R)].filter(x=>x>=0&&x<=120).sort((a,b)=>a-b)}
 function delLbl(n){if(n===0)return 'فوري';if(n%12===0){const y=n/12;return y===1?'سنة':y===2?'سنتين':y+' سنين'}if(n%12===6){const y=(n-6)/12;return y===1?'سنة ونص':y===2?'سنتين ونص':y?y+' سنين ونص':'6 شهور'}return n<11?n+' شهور':n+' شهر'}
+// استلام المشروع: من خانة الاستلام، ولو فاضية من كلام المشروع
+function delOf(p){if(p._del&&p._del.v===p.delivery)return p._del;let src=p.delivery,M=delMonths(p.delivery),guess=false;
+  if(!M.length){const T=[p.status,(p.highlights||[]).join(' '),p.brief,(p.inventory||[]).map(u=>[u.type,u.note].join(' ')).join(' ')].join(' ');const mm=delAr(T).match(/(?:استلام|تسليم)\s*(?:خلال\s*)?(فوري|\d+(?:\.\d+)?\s*(?:سنين|سنوات|سنه|سنة|شهور|شهر)(?:\s*ونص)?|سنتين ونص|سنه ونص|سنة ونص|سنتين|سنه|سنة)/);if(mm){M=delMonths(mm[1]);src=mm[0];guess=true}}
+ const r={v:p.delivery,src,M,guess};try{Object.defineProperty(p,'_del',{value:r,writable:true,configurable:true,enumerable:false})}catch(e){}return r}
 const DEL_AREAS=[['new',/العبور الجديده|العبور الجديدة|عبور جديد/],['old',/العبور القديمه|العبور القديمة|عبور قديم/],['new|old',/العبور|عبور/],['capital',/العاصمه|العاصمة|الاداريه|الإدارية/],['mokattam',/المقطم|مقطم/],['zahraa',/زهراء|الزهراء/],['maadi',/المعادي|معادي/],['newcairo',/التجمع|القاهره الجديده|القاهرة الجديدة|الجولدن|جولدن/],['shorouk',/الشروق|شروق/],['nasr',/مدينه نصر|مدينة نصر/],['sheraton',/شيراتون|مصر الجديده|مصر الجديدة/],['october',/اكتوبر|أكتوبر|زايد/]];
 function gsDelQ(raw){let t=delAr(raw).trim();const near=/(?:استلام|تسليم)\s+(?:قريب|قريبه|قريبة|سريع|سريعه|سريعة)/.test(t);if(near)t=t.replace(/(استلام|تسليم)\s+(?:قريب|قريبه|قريبة|سريع|سريعه|سريعة)/,'$1 خلال سنة');/* «استلام قريب» = سنة أو أقل */const m=t.match(/^(?:.*?\s)?(?:استلام|تسليم|تسلم|ستلام)\s+(.+)$/);if(!m)return null;
  let rest=m[1];let areaIds=null,areaTxt='';
@@ -73,8 +77,7 @@ function gsDelQ(raw){let t=delAr(raw).trim();const near=/(?:استلام|تسل�
  const lo=yr?Math.max(0,q-11):null;// سنة بعينها (مثلاً 2028) = أي استلام جوه السنة دي
  const R=[];DB.projects.forEach(p=>{if(areaIds&&!areaIds.includes(p.area))return;
   if(!areaIds&&areaTxt&&!qNorm([p.district,p.name_ar,p.name_en].join(' ')).includes(qNorm(areaTxt)))return;
-  let src=p.delivery,M=delMonths(p.delivery),guess=false;
-  if(!M.length){const T=[p.status,(p.highlights||[]).join(' '),p.brief,(p.inventory||[]).map(u=>[u.type,u.note].join(' ')).join(' ')].join(' ');const mm=delAr(T).match(/(?:استلام|تسليم)\s*(?:خلال\s*)?(فوري|\d+(?:\.\d+)?\s*(?:سنين|سنوات|سنه|سنة|شهور|شهر)(?:\s*ونص)?|سنتين ونص|سنه ونص|سنة ونص|سنتين|سنه|سنة)/);if(mm){M=delMonths(mm[1]);src=mm[0];guess=true}}
+  const DI=delOf(p);let src=DI.src,M=DI.M,guess=DI.guess;
   if(!M.length)return;
   // فوري = فوري بس · غير كده: أقرب استلام من المطلوب (±3 شهور)، ومعاه اللي أقرب منه لو «خلال»
   let best=null;M.forEach(x=>{const ok=q===0&&!yr?x===0:yr?(within?x<=q:x>=lo&&x<=q):(within?x<=q:Math.abs(x-q)<=3);if(ok&&(best==null||Math.abs(x-q)<Math.abs(best-q)))best=x});
@@ -170,3 +173,13 @@ function gsRecent(){try{return JSON.parse(localStorage.getItem(GS_REC)||'[]').fi
 
 // ---------- one search box: the header bar (landing box hands over to it) ----------
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='lQ')return;const v=e.target.value;const L=document.getElementById('landing');if(L)L.style.display='none';e.target.value='';const g=$('#gsQ');if(!g)return;g.value=v;g.focus();g.dispatchEvent(new Event('input'))},true);
+
+// ---------- ⚡ علامة «استلام قريب» (سنة أو أقل) على كارت المشروع في القايمة وعلى الخريطة ----------
+function delNear(p){try{const d=delOf(p);return d.M.length&&d.M[0]<=12?d:null}catch(e){return null}}
+function delNearTip(d){return 'استلام قريب: '+delLbl(d.M[0])+' – '+String(d.src||'').slice(0,60)+(d.guess?' (من كلام في المشروع)':'')}
+(function(){if(typeof pinIcon==='function'){const _pi=pinIcon;pinIcon=function(p){const ic=_pi(p);const d=delNear(p);if(d&&ic&&ic.options&&ic.options.html)ic.options.html=ic.options.html.replace(/<\/div>$/,`<i class="pin-near" title="${esc(delNearTip(d))}">⚡</i></div>`);return ic}}
+ const L=document.getElementById('list');if(!L)return;
+ const deco=()=>L.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.dn)return;c.dataset.dn=1;const p=DB.projects.find(x=>x.id===c.dataset.id);const d=p&&delNear(p);if(!d)return;const b=c.querySelector('b');if(b)b.insertAdjacentHTML('beforeend',`<span class="tag near" title="${esc(delNearTip(d))}">⚡ استلام قريب</span>`)});
+ new MutationObserver(deco).observe(L,{childList:true});deco();if(typeof drawPins==='function')try{drawPins()}catch(e){}
+ const c=document.createElement('style');c.textContent=`#list .tag.near{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:8px;padding:0 6px;font-size:11px;margin-inline-start:6px;font-weight:700;white-space:nowrap}
+.pin{position:relative}.pin .pin-near{position:absolute;top:-9px;left:-9px;width:18px;height:18px;border-radius:50%;background:#facc15;border:2px solid #fff;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.35);line-height:1}`;document.head.appendChild(c)})();
