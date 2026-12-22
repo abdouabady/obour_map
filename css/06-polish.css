@@ -284,3 +284,8 @@ body:not(.pageMode) #list.v-gallery .card .num{top:100px}
 #landing .bu-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}#landing .bu-k b{color:#15803d;font-size:15px}
 #landing .bu-need{font-size:12px;color:#b45309}
 @media(max-width:700px){#landing .bu-f{grid-template-columns:1fr 1fr}}
+
+/* الجاردن واضح في كارت الوحدة (22/12) */
+.aptsec .apt-gdbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-size:14px;font-weight:600;line-height:1.5}
+.aptsec .apt-gdbar b{font-size:17px;color:#15803d}
+.aptsec .apt-gdbar span{font-weight:500;font-size:12.5px;color:#166534}
