@@ -161,3 +161,20 @@ function ntRoute(){const h=decodeURIComponent(location.hash.slice(1));if(!h)retu
  openProject(p.id,true);const a=find();if(!a){toast&&toast('الوحدة دي مبقتش في الأسعار – ده المشروع');return}
  setTimeout(()=>aptFocusOn(p,a.area,a.price),450)}
 if(document.readyState==='complete')setTimeout(ntRoute,300);else addEventListener('load',()=>setTimeout(ntRoute,300));
+
+// ---------- ⎋ Esc يقفل أعلى بوباب مفتوح (كارت الوحدة، عرض للعميل، الإشعارات، المفضلة، وأي شباك فوق الصفحة) ----------
+(function(){const LEAVE=new Set(['qModal','edModal','visModal','cmpModal','landing','detail','lb','altPanel']);// دول ليهم قفل خاص في 16-layout
+ const z=el=>{const v=parseInt(getComputedStyle(el).zIndex,10);return isNaN(v)?0:v};
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;
+  if(document.activeElement&&document.activeElement.id==='gsQ'&&document.getElementById('gsRes').style.display==='block')return;
+  const W=innerWidth,H=innerHeight;
+  const cand=[...document.body.querySelectorAll('body > *')].filter(el=>{if(el.classList.contains('nt-a'))return false;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||cs.position!=='fixed')return false;
+   const r=el.getBoundingClientRect();const vw=Math.min(r.right,W)-Math.max(r.left,0),vh=Math.min(r.bottom,H)-Math.max(r.top,0);return vw>=W*0.4&&vh>=H*0.5&&+cs.opacity>0.05}).sort((a,b)=>z(b)-z(a));
+  const top=cand[0];if(!top||LEAVE.has(top.id))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(top.id==='ntPanel'&&typeof ntClose==='function'){ntClose();return}
+  if(top.id==='coM')document.body.classList.remove('co-open');
+  const x=top.querySelector('[data-ucx],[data-cox],[data-ftx],.close,.x,[aria-label="close"],[title="قفل"],[title="إغلاق"]')||[...top.querySelectorAll('button')].find(b=>/^\s*(✕|×|✖|❌|إغلاق|قفل|رجوع)\s*$/.test(b.textContent));
+  if(x){x.click();if(getComputedStyle(top).display==='none')return}
+  top.style.display='none'},true);
+})();

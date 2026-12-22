@@ -17,4 +17,4 @@ $('#bPresent').onclick=()=>{present=!present;try{localStorage.setItem('atlas_pre
 $('#bCmp').onclick=()=>openCmp();$('#bCmpClear').onclick=()=>{cmpSet.clear();drawTray();drawList();drawPins()};$('#cmpClose').onclick=()=>$('#cmpModal').style.display='none';
 /* (اتنقلت لـ js/99-boot.js) */
 /* (اتنقلت لـ js/99-boot.js) */
-const h=decodeURIComponent(location.hash.slice(1));if(h&&DB.projects.some(p=>p.id===h))openProject(h,true);
+/* لينك #مشروع: بيتفتح بعد ما كل الأجزاء تتحمل (ntRoute في 27-apartments.js) */
