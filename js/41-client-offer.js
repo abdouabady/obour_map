@@ -106,7 +106,7 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  if(ga&&!x.listReal){list=null}if(ga&&list)disc=sel&&sel.disc!=null?sel.disc:x.d;
  const area=+a.area||(u&&+u.area)||0;
  // ملاحظة الخصم بتتحسب وقت العرض (dnoteOf) على الأنظمة اللي ظاهرة فعلاً
- const chips=[a.code&&('كود '+a.code),a.floor&&('الدور '+String(a.floor).replace(/^الدور\s*/,'')),a.view&&('فيو '+a.view),a.garden&&(+a.garden?'جاردن '+a.garden+' م²':''),a.phase&&String(a.phase)].filter(Boolean).map(clean).filter(Boolean);
+ const chips=[a.code&&('كود '+a.code),a.floor&&('الدور '+String(a.floor).replace(/^الدور\s*/,'')),a.view&&('فيو '+a.view),a.phase&&String(a.phase)].filter(Boolean).map(clean).filter(Boolean);
  const del=clean(byCat(p.delivery,cat));let mt=clean(byCat(p.maintenance,cat));
  const mp=mt.match(/(\d+(?:\.\d+)?)\s*%/);if(mp&&net&&!(x.ga))mt=mt.replace(mp[0],`${mp[1]}% (${F(net*mp[1]/100)} جنيه)`);  // الجراج: المطور مش كاتب الصيانة على أنهي رقم – منحسبش مبلغ
  const fac=(p.highlights||[]).map(clean).filter(h=>h&&h.length>2&&!/عمولة|بروكر|سيلز|EOI|إي أو آي/i.test(h)).slice(0,10);
@@ -115,7 +115,7 @@ function coData(p,a,opt){opt=opt||{};const u=a.src==='inv'?a.ref:null;const x=u?
  const ok=i=>i&&i.src&&!String(i.src).startsWith('idb:');
  const dev=typeof devName==='function'?devName(p.developer):'';
  return{p,a,u,proj:p.name_ar||'',en:p.name_en||'',dev,place:clean([typeof areaName==='function'?areaName(p.area):'',p.district].filter(Boolean).join(' – ')),
-  pid:p.id,title:clean(a.lbl||'وحدة'),chips,area,list,disc,net,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
+  pid:p.id,title:clean(a.lbl||'وحدة'),chips,area,gd:+(a.garden||(u&&u.garden)||0)||0,list,disc,net,garage,ppm:area&&net?(sub||net)/area:null,ga,sub,plans,sel,del,mt,fin:clean(p.finishing||''),fac,
   plan:ok(plan)?plan:null,site:site&&ok(site.im)?site.im:null,hero:ok(hero)?hero:null,client:opt.client||'',
   who:{n:(typeof BROKER_NAME!=='undefined'&&BROKER_NAME)||'',t:(typeof BROKER_TEL!=='undefined'&&BROKER_TEL)||''}}}
 
@@ -132,7 +132,7 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
  <div class="co-hd"><div class="co-t"><h1>${E(d.proj)}</h1><p>${E([d.en,d.dev].filter(Boolean).join(' · '))}</p>${d.place?`<p class="co-pl">${E(d.place)}</p>`:''}</div>
   <div class="co-who">${d.who.n?`<b>${E(d.who.n)}</b>`:`<b>${E(typeof APP_NAME!=='undefined'?APP_NAME:'')}</b>`}${d.who.t?`<span dir="ltr">${E(d.who.t)}</span>`:''}</div></div>
  ${d.client?`<p class="co-cl">عرض مخصوص لـ <b>${E(d.client)}</b></p>`:''}
- <section class="co-unit"><h2>${E(d.title)}</h2><div class="co-ch">${d.area?`<span class="ar">${fmt(d.area)} م²</span>`:''}${d.chips.map(c=>`<span>${E(c)}</span>`).join('')}</div></section>
+ <section class="co-unit"><h2>${E(d.title)}</h2><div class="co-ch">${d.area?`<span class="ar">${fmt(d.area)} م²</span>`:''}${d.gd?`<span class="ar" style="background:#15803d">🌳 جاردن ${(+d.gd).toLocaleString('en',{maximumFractionDigits:2})} م²</span>`:''}${d.chips.map(c=>`<span>${E(c)}</span>`).join('')}</div></section>
  <section class="co-mid${(d.plan||d.hero)?'':' noimg'}">
   <div class="co-price">${d.list?`<div class="ln"><small>${d.ga?'سعر الشقة قبل الخصم':'السعر قبل الخصم'}</small><s>${F(d.list)}</s></div><div class="ln dc"><small>الخصم</small><b>${PCT(d.disc)}</b></div>`:''}
    ${d.ga?`<div class="ln"><small>سعر الشقة بعد الخصم</small><b>${F(d.sub)}</b></div><div class="ln"><small>+ الجراج (من غير خصم)</small><b>${F(d.ga)}</b></div>`:''}
@@ -153,7 +153,7 @@ function sheet(d,o){const img=(i,cls,cap)=>i?`<figure class="${cls}"><img loadin
 // ---------- 5) النص (واتساب) ----------
 function text(d,o){const SEP='┈┈┈┈┈┈┈┈┈┈┈┈';const J=n=>F(n)+' جنيه';
  const L=[`🏡 *${d.proj}*${d.dev?' – '+d.dev:''}`];if(d.place)L.push(`📍 ${d.place}`);
- L.push('',`🔑 *${d.title}*`);const ch=[d.area?fmt(d.area)+' م²':'',...d.chips].filter(Boolean);if(ch.length)L.push(ch.join(' · '));
+ L.push('',`🔑 *${d.title}*`);const ch=[d.area?fmt(d.area)+' م²':'',d.gd?'🌳 جاردن '+(+d.gd).toLocaleString('en',{maximumFractionDigits:2})+' م²':'',...d.chips].filter(Boolean);if(ch.length)L.push(ch.join(' · '));
  // السعر – كل رقم في سطر لوحده
  L.push('',SEP,'💰 *السعر*');
  if(d.list){L.push(`${d.ga?'سعر الشقة قبل الخصم':'قبل الخصم'}: ~${F(d.list)}~ جنيه`,`الخصم: ${PCT(d.disc)}`)}
@@ -203,7 +203,7 @@ async function toImage(d,o,mode,how){try{if(document.fonts&&document.fonts.load)
  if(d.client){x.font=FT(22,400,'Cairo');x.fillStyle=MU;x.fillText('عرض مخصوص لـ '+d.client,W-P,y);y+=44}
  // الوحدة
  x.fillStyle=IN;x.font=FT(32,700);x.fillText(d.title,W-P,y+8,W-P*2);y+=40;
- let cx=W-P;x.font=FT(20,400,'Cairo');[d.area?fmt(d.area)+' م²':'',...d.chips].filter(Boolean).forEach((t,i)=>{const w=x.measureText(t).width+28;if(cx-w<P)return;x.fillStyle=i===0?IN:ST;x.beginPath();x.roundRect?x.roundRect(cx-w,y,w,38,19):x.rect(cx-w,y,w,38);x.fill();x.fillStyle=i===0?'#fff':IN;x.fillText(t,cx-14,y+26);cx-=w+10});
+ let cx=W-P;x.font=FT(20,400,'Cairo');[d.area?fmt(d.area)+' م²':'',d.gd?'🌳 جاردن '+(+d.gd).toLocaleString('en',{maximumFractionDigits:2})+' م²':'',...d.chips].filter(Boolean).forEach((t,i)=>{if(d.gd&&d.area&&i===1)i=0;const w=x.measureText(t).width+28;if(cx-w<P)return;x.fillStyle=i===0?IN:ST;x.beginPath();x.roundRect?x.roundRect(cx-w,y,w,38,19):x.rect(cx-w,y,w,38);x.fill();x.fillStyle=i===0?'#fff':IN;x.fillText(t,cx-14,y+26);cx-=w+10});
  y+=72;
  // السعر
  const box=(lbl,val,opt)=>{opt=opt||{};x.fillStyle=opt.bg||ST;x.fillRect(P,y,W-P*2,opt.h||50);x.fillStyle=MU;x.font=FT(21,400,'Cairo');x.fillText(lbl,W-P-18,y+(opt.h||50)/2+8);
