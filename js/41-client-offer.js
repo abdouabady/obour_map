@@ -418,4 +418,21 @@ const st=document.createElement('style');st.textContent=`
  #coPrint .co-sheet h3{break-after:avoid}#coPrint .co-plans thead{display:table-header-group}#coPrint .co-ft{break-before:avoid}#coPrint .co-fac{break-inside:avoid-page}
  @page{size:A4;margin:10mm 0}@page :first{margin-top:0}}`;
 document.head.appendChild(st);
+
+// ===== ⏳ الاستلام و🧱 التشطيب على كارت الوحدة في «الأحسن» (سعر المتر · السعر · أقل قسط · أقل مقدم) وفي «على قد الميزانية» =====
+// بيستخدم نفس كلام «عرض للعميل» (byCat: السكني لوحده والتجاري لوحده في المشاريع المختلطة)، من غير الملاحظات اللي بين قوسين.
+function dfLine(p,a){if(!p)return '';const u=a&&(a.ref||a.u)||null;
+ const cat=(u&&u.cat)||(a&&a.cat)||(typeof secOf==='function'?secOf(u,a&&a.lbl):'')||'r';
+ const sh=t=>{t=clean(byCat(t,cat)).replace(/\s*[\(（][^)）]*[\)）]/g,'').replace(/\s+/g,' ').trim();return t.length>42?t.slice(0,40).replace(/\s+\S*$/,'')+'…':t};
+ let del=sh(p.delivery),fin=sh(p.finishing);
+ // الاستلام أحياناً مكتوب معاه التشطيب («3 سنين ونص – نص تشطيب») ← التشطيب يروح مكانه ومايتكررش
+ if(del){const FN=/تشطيب|core|shell|سوبر لوكس|متشطب|فينيش/i;const parts=del.split(/\s+[–—-]\s+|\s*·\s*|،\s*/).filter(Boolean);const fp=parts.filter(x=>FN.test(x));
+  if(fp.length&&fp.length<parts.length){del=parts.filter(x=>!FN.test(x)).join(' · ');if(!fin)fin=fp.join(' · ')}}
+ if(!del&&!fin)return '';
+ return `<div class="bc-df">${del?`<span>⏳ استلام <b>${E(del)}</b></span>`:''}${fin?`<span>🧱 <b>${E(fin)}</b></span>`:''}</div>`}
+window.bouslaDfLine=dfLine;
+const addDf=(h,o)=>{try{const ln=dfLine(o&&o.p,o&&o.a);if(!ln||!h)return h;const i=h.lastIndexOf('</div></div>');return i<0?h:h.slice(0,i)+ln+h.slice(i)}catch(e){return h}};
+if(typeof bestCard==='function'){const B0=bestCard;bestCard=function(o){return addDf(B0.apply(this,arguments),o)}}
+if(typeof budCard==='function'){const U0=budCard;budCard=function(o){return addDf(U0.apply(this,arguments),o)}}
+{const st2=document.createElement('style');st2.textContent='.bc-df{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:12px;color:#475569}.bc-df b{font-weight:700;color:#1e293b}';document.head.appendChild(st2)}
 })();
