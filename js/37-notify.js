@@ -1,6 +1,6 @@
 // 37-notify.js — بوصلة 2.2: «🔔 التنبيهات» – كل اللي اتغير في الداتا في مكان واحد
 // المصدر: window.CHANGES (بيتعمل مع كل تحديث داتا: سعر نزل/طلع · وحدة جديدة · مشروع جديد · عرض جديد)
-// + تنبيهات حية من الداتا نفسها: عروض بتخلص خلال 3 أيام.
+// + تنبيهات حية من الداتا نفسها: عروض بتخلص خلال 7 أيام (27/12).
 // «جديد» = من آخر مرة فتحت التنبيهات على الجهاز ده.
 (function(){
 const SEEN='bousla_nt_seen';
@@ -9,7 +9,7 @@ const pname=id=>{const p=(DB.projects||[]).find(x=>x.id===id);return p?p.name_ar
 const fmtD=d=>typeof pdFmt==='function'?pdFmt(d):d;
 function live(){const out=[];const t0=new Date();t0.setHours(0,0,0,0);
  (DB.projects||[]).forEach(p=>(p.offers||[]).forEach(o=>{if(!o.until)return;const m=String(o.until).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return;const d=Math.round((new Date(+m[1],+m[2]-1,+m[3])-t0)/864e5);
-  if(d>=0&&d<=3)out.push({k:'ending',pid:p.id,d:o.until,t:(d===0?'بيخلص النهارده: ':d===1?'بيخلص بكره: ':'بيخلص خلال '+d+' أيام: ')+o.text,live:1})}));return out}
+  if(d>=0&&d<=7)out.push({k:'ending',pid:p.id,d:o.until,t:(d===0?'⏳ بيخلص النهارده: ':d===1?'⏳ بيخلص بكره: ':'⏳ فاضل له '+d+(d<=10&&d>2?' أيام':' يوم')+': ')+o.text,live:1})}));return out}
 function all(){const C=(window.CHANGES||[]).slice().sort((a,b)=>(b.seq||0)-(a.seq||0)||String(b.d||'').localeCompare(String(a.d||'')));return live().concat(C)}
 function seen(){try{const v=localStorage.getItem(SEEN);if(v==null){const mx=Math.max(0,...(window.CHANGES||[]).map(c=>c.seq||0));const f=String(Math.max(0,mx-1));localStorage.setItem(SEEN,f);return +f}return +v||0}catch(e){return 0}}
 function unread(){const s=seen();return all().filter(c=>c.live||(c.seq||0)>s).length}

@@ -178,3 +178,33 @@ if(document.readyState==='complete')setTimeout(ntRoute,300);else addEventListene
   if(x){x.click();if(getComputedStyle(top).display==='none')return}
   top.style.display='none'},true);
 })();
+
+// ---------- ⏳ عدّاد العروض اللي بتخلص (27/12) ----------
+function offDays(o){if(!o||!o.until)return null;const m=String(o.until).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;const t0=new Date();t0.setHours(0,0,0,0);return Math.round((new Date(+m[1],+m[2]-1,+m[3])-t0)/864e5)}
+function offLeftTxt(d){return d<0?'انتهى':d===0?'بيخلص النهارده':d===1?'بيخلص بكره':'فاضل '+d+(d<=10?' أيام':' يوم')}
+function offLeftTag(o){const d=offDays(o);if(d==null||d>14)return '';return ` <span class="of-left ${d<0?'x':d<=2?'r':'o'}" title="العرض لحد ${esc(o.until)}">⏳ ${offLeftTxt(d)}</span>`}
+window.offDays=offDays;window.offLeftTag=offLeftTag;
+if(typeof aptHtml==='function'){const _ah=aptHtml;aptHtml=window.aptHtml=function(p){let h=_ah(p);(p.offers||[]).forEach(of=>{const t=offLeftTag(of);if(!t)return;const s='🎁 '+esc(of.text);const i=h.indexOf(s);if(i>=0&&h.slice(i+s.length,i+s.length+40).indexOf('of-left')<0)h=h.slice(0,i+s.length)+t+h.slice(i+s.length)});return h}}
+// على كارت المشروع في القايمة
+(function(){const L=document.getElementById('list');if(!L)return;
+ const deco=()=>L.querySelectorAll('.card[data-id]').forEach(c=>{if(c.dataset.ofl)return;c.dataset.ofl=1;const p=DB.projects.find(x=>x.id===c.dataset.id);if(!p)return;
+  let best=null;(p.offers||[]).forEach(o=>{const d=offDays(o);if(d!=null&&d>=0&&d<=7&&(best==null||d<best.d))best={d,o}});if(!best)return;
+  const b=c.querySelector('b');if(b)b.insertAdjacentHTML('beforeend',`<span class="tag ofl ${best.d<=2?'r':''}" title="${esc(best.o.text)}">⏳ عرض ${offLeftTxt(best.d)}</span>`)});
+ new MutationObserver(deco).observe(L,{childList:true});deco();
+ const c=document.createElement('style');c.textContent=`.of-left{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:0 7px;margin-inline-start:6px;white-space:nowrap}.of-left.o{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}.of-left.r{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.of-left.x{background:#e5e7eb;color:#4b5563}
+#list .tag.ofl{background:#ffedd5;color:#9a3412;border:1px solid #fdba74;border-radius:8px;padding:0 6px;font-size:11px;margin-inline-start:6px;font-weight:700;white-space:nowrap}#list .tag.ofl.r{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+.apt-cmp{margin:6px 0 2px;padding:6px 8px;border-radius:8px;background:#fffbeb;border:1px dashed #f59e0b;font-size:12.5px;line-height:1.7}.apt-cmp b{font-size:12px}.apt-cmp .nw{color:#15803d;font-weight:700}.apt-cmp .od{color:#b45309;text-decoration:line-through;text-decoration-color:#d97706aa}`;document.head.appendChild(c)})();
+
+// ---------- 🔀 مقارنة القوايم المتكررة: نفس الوحدة بأسعار مختلفة من رسايل مختلفة (27/12) ----------
+const _cmpCache={};
+function aptSibs(p,a){const k=p.id+'|'+((typeof secSel!=='undefined'&&secSel[p.id])||'')+'|'+(p.inventory||[]).length;let L=_cmpCache[k];if(!L){L=_cmpCache[k]=aptList(p)}
+ if(a.code||!a.area)return [];const vw=String(a.view||'').trim(),g=+a.garden||0;
+ return L.filter(s=>s.k!==a.k&&!s.code&&s.area&&Math.abs(s.area-a.area)<0.6&&Math.abs((+s.garden||0)-g)<1.5&&cmpLag(s)===cmpLag(a)&&s.br===a.br&&String(s.floor||'')===String(a.floor||'')&&String(s.phase||'')===String(a.phase||'')&&cmpDiffMsg(s,a)&&(cmpLbl(s.lbl)===cmpLbl(a.lbl))&&s.price!==a.price)}
+function cmpDiffMsg(x,y){const i=r=>(r.ref&&r.ref.src_msg&&r.ref.src_msg.id)||'';if(i(x)&&i(y))return i(x)!==i(y);return (x.date||'')!==(y.date||'')}
+function cmpLbl(t){return String(t||'').replace(/فيو\s*(lagoon|لاجون|اللاجون)/ig,'').replace(/(أقل سعر|سعر البداية|يبدأ من|من سعر)/g,'').replace(/\d+(\.\d+)?\s*(م²|م2|متر|م)?/g,'').replace(/[–\-()·,]/g,' ').replace(/\s+/g,' ').trim()}
+function cmpLag(x){return /lagoon|لاجون/i.test((x.lbl||'')+' '+(x.view||''))?1:0}
+if(typeof aptCard==='function'){const _ac=aptCard;aptCard=window.aptCard=function(p,a){let h=_ac(p,a);try{const S=aptSibs(p,a);if(!S.length)return h;
+  const all=[a].concat(S).map(x=>({pr:x.priceAfter||x.price,d:x.date||'',me:x===a})).sort((x,y)=>String(y.d).localeCompare(String(x.d))||x.pr-y.pr);
+  const fd=d=>d?(typeof pdFmt==='function'?pdFmt(d):d.slice(8)+'/'+d.slice(5,7)):'من غير تاريخ';
+  const line=`<div class="apt-cmp">🔀 <b>نفس المساحة اتبعتت بأكتر من سعر:</b> ${all.map((x,i)=>`<span class="${i===0?'nw':'od'}">${aptMoney(x.pr)} (${fd(x.d)}${i===0?' – الأحدث':''})</span>`).join(' · ')}${all[0].me?'':' <small>← الكارت ده مش الأحدث</small>'}</div>`;
+  const i=h.lastIndexOf('</div>');return i>0?h.slice(0,i)+line+h.slice(i):h+line}catch(e){return h}}}
